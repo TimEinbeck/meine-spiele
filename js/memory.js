@@ -3,7 +3,7 @@
 const { $, store, cfg, tone, speak, show, home, win, screens, tile } = App, M = MemoryEngine;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const SIZES = [15, 18, 24, 30, 36];
-const MODES = { solo: 'Allein', duo: 'Zu zweit', tri: 'Zu dritt', quad: 'Zu viert', bear: 'Gegen den Bären' };
+const MODES = { solo: 'Allein', duo: 'Zu zweit', tri: 'Zu dritt', quad: 'Zu viert', bear: 'Gegen den Computer' };
 const KIDS = [['lion', 'Der Löwe'], ['elephant', 'Der Elefant'], ['frog', 'Der Frosch'], ['penguin', 'Der Pinguin']]; // echte Spieler reihum
 const WHO = { solo: [['lion', 'Du']], duo: KIDS.slice(0, 2), tri: KIDS.slice(0, 3), quad: KIDS, bear: [['lion', 'Du'], ['bear', 'Der Bär']] };
 const ANIMALS = { turtle: 'Schildkröte', lion: 'Löwe', elephant: 'Elefant', frog: 'Frosch', pig: 'Schwein', panda: 'Panda', cat: 'Katze', penguin: 'Pinguin', monkey: 'Affe', bear: 'Bär', rabbit: 'Hase', fox: 'Fuchs', tiger: 'Tiger', giraffe: 'Giraffe' };
@@ -101,7 +101,7 @@ async function choose() {
 }
 function radios() {
   $('m-counts').innerHTML = SIZES.map(n => `<button role="radio" aria-checked="${n === count}" aria-label="${n} Paare" data-n="${n}">${n}</button>`).join('');
-  $('m-modes').innerHTML = Object.keys(MODES).map(k => `<button role="radio" aria-checked="${k === mode}" aria-label="${MODES[k]}" data-m="${k}">${FACES[k]}</button>`).join('');
+  $('m-modes').innerHTML = Object.keys(MODES).map(k => `<button role="radio" aria-checked="${k === mode}" aria-label="${MODES[k]}" data-m="${k}"><span class="who">${FACES[k]}</span><b>${k === 'bear' ? 'Computer' : MODES[k]}</b></button>`).join('');
 }
 $('m-counts').onclick = e => { const n = +e.target.dataset.n; if (!n) return; count = n; store.set('mem-n', n); tone(480); speak(n + ' Paare'); radios(); };
 $('m-modes').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.m; store.set('mem-mode', mode); tone(480); speak(MODES[mode]); radios(); };
