@@ -6,7 +6,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch {} }
 };
 const BOTS = [{ n: 'Der Bär', a: 'bear' }, { n: 'Der Hase', a: 'rabbit' }, { n: 'Der Fuchs', a: 'fox' }];
-const DEFAULTS = { ...E.ORIGINAL, hint: 'soon', sound: true, voice: true, ghost: 'pic', pzhelp: true, inside: true, wihelp: true, name: '' };
+const DEFAULTS = { ...E.ORIGINAL, hint: 'soon', sound: true, voice: true, ghost: 'pic', pzhelp: true, inside: true, wihelp: true, qlevel: 2, name: '' };
 let cfg = { ...DEFAULTS, ...store.get('cfg', {}) };
 if (typeof cfg.ghost === 'boolean') cfg.ghost = cfg.ghost ? 'pic' : 'off'; // frühere Fassung kannte nur an/aus
 let s = null, gen = 0, busy = false, hintTimer, unoDone = null, msg = '';
@@ -253,11 +253,12 @@ function settings() {
   ${row('Puzzle-Vorlage', seg('ghost', [['pic', 'blasses Bild'], ['lines', 'Umrisse'], ['off', 'leer']]))}
   ${tog(['pzhelp', 'Puzzle-Hilfe', 'Nach drei Fehlversuchen leuchtet der richtige Platz'])}
   <h3>Wimmelbild</h3>${tog(['wihelp', 'Such-Hilfe', 'Nach drei Fehlversuchen oder 30 Sekunden leuchtet das Gesuchte'])}
+  <h3>Rätselreise</h3>${row('Rätsel', seg('qlevel', [[1, 'leicht'], [2, 'mittel'], [3, 'schwer']]))}<div id="quest-set"></div>
   <h3>Unsere Reise</h3><div id="trip-set"></div>
   <h3>Hilfe und Ton</h3>${row('Passende Karten leuchten', seg('hint', [['now', 'sofort'], ['soon', 'nach 6 s'], ['off', 'nie']]))}
   ${tog(['voice', 'Ansagen vorlesen'])}${tog(['sound', 'Töne'])}
   <label class="line"><span>Name des Kindes<small>Bleibt nur auf diesem Gerät</small></span><input type="text" id="o-name" maxlength="20" autocomplete="off" value="${esc(cfg.name)}"></label>`;
-  $('set').hidden = false; $('form').scrollTop = y; screens.puzzle.manage($('own')); screens.trip.manage($('trip-set'));
+  $('set').hidden = false; $('form').scrollTop = y; screens.puzzle.manage($('own')); screens.trip.manage($('trip-set')); screens.quest.manage($('quest-set'));
 }
 $('form').onsubmit = e => e.preventDefault();
 $('form').oninput = e => { if (e.target.id === 'o-name') { cfg.name = e.target.value.trim(); store.set('cfg', cfg); title(); } };
