@@ -2,9 +2,10 @@
 {
 const { $, store, cfg, tone, speak, show, home, win, screens, tile } = App, M = MemoryEngine;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const SIZES = [6, 8, 10, 12, 15];
-const MODES = { solo: 'Allein', duo: 'Zu zweit', bear: 'Gegen den Bären' };
-const WHO = { solo: [['lion', 'Du']], duo: [['lion', 'Der Löwe'], ['elephant', 'Der Elefant']], bear: [['lion', 'Du'], ['bear', 'Der Bär']] };
+const SIZES = [15, 18, 24, 30, 36];
+const MODES = { solo: 'Allein', duo: 'Zu zweit', tri: 'Zu dritt', quad: 'Zu viert', bear: 'Gegen den Bären' };
+const KIDS = [['lion', 'Der Löwe'], ['elephant', 'Der Elefant'], ['frog', 'Der Frosch'], ['penguin', 'Der Pinguin']]; // echte Spieler reihum
+const WHO = { solo: [['lion', 'Du']], duo: KIDS.slice(0, 2), tri: KIDS.slice(0, 3), quad: KIDS, bear: [['lion', 'Du'], ['bear', 'Der Bär']] };
 const ANIMALS = { turtle: 'Schildkröte', lion: 'Löwe', elephant: 'Elefant', frog: 'Frosch', pig: 'Schwein', panda: 'Panda', cat: 'Katze', penguin: 'Pinguin', monkey: 'Affe', bear: 'Bär', rabbit: 'Hase', fox: 'Fuchs', tiger: 'Tiger', giraffe: 'Giraffe' };
 const INK = '#2b2340', P = (d, f, more = '') => `<path d="${d}" fill="${f}" ${more}/>`, C = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
 const LN = (d, w, s = INK) => P(d, 'none', `stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`), R = (x, y, w, h, r, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
@@ -26,7 +27,19 @@ const THINGS = {
   schirm: ['Regenschirm', LN('M50 50v32q0 10 9 10t9-9', 5, '#7a4323') + P('M6 54a44 44 0 0 1 88 0q-11-9-22 0-11-9-22 0-11-9-22 0-11-9-22 0z', '#1fa59a') + P('M28 54q2-32 22-44 20 12 22 44-11-9-22 0-11-9-22 0z', '#7fe0d4') + C(50, 9, 4, '#7a4323')],
   ballon: ['Heißluftballon', LN('M34 62l8 16M66 62l-8 16', 2.5, '#7a4323') + C(50, 38, 34, '#ff8a1f') + P('M50 4q-22 34 0 68 22-34 0-68z', '#fff3c9') + P('M24 60h52L62 72H38z', '#d9541e') + R(39, 78, 22, 17, 4, '#a8632f')],
   schmetterling: ['Schmetterling', [1, -1].map(k => `<g transform="translate(50 0) scale(${k} 1)">` + P('M2 46Q12 8 40 16q10 24-38 38z', '#2079e0') + P('M2 52q40 2 32 26-18 18-32-18z', '#53b9ea') + C(27, 29, 6, '#ffd21f') + C(22, 69, 5, '#fff') + LN('M1 30q4-14 12-18', 2.5) + '</g>').join('') + R(46, 28, 8, 50, 4, INK)],
-  geschenk: ['Geschenk', R(16, 42, 68, 48, 4, '#8a4fd3') + R(10, 30, 80, 16, 4, '#a66bea') + R(43, 30, 14, 60, 0, '#ffd21f') + LN('M50 29Q26 30 30 14q14-6 20 15 6-21 20-15 4 16-20 15', 6, '#ffc21a')]
+  geschenk: ['Geschenk', R(16, 42, 68, 48, 4, '#8a4fd3') + R(10, 30, 80, 16, 4, '#a66bea') + R(43, 30, 14, 60, 0, '#ffd21f') + LN('M50 29Q26 30 30 14q14-6 20 15 6-21 20-15 4 16-20 15', 6, '#ffc21a')],
+  zug: ['Zug', R(14, 22, 30, 42, 4, '#e5383b') + R(20, 29, 18, 15, 2, '#bfe6ff') + R(40, 40, 44, 26, 8, '#2fa84f') + P('M64 42l-3-20h18l-3 20z', '#2b2b3a') + R(9, 16, 40, 8, 3, '#8f1d22') + P('M82 66h12l-12-16z', '#ffc21a') + R(12, 62, 74, 7, 2, '#2b2b3a') + wheel(28, 75, 12) + wheel(54, 78, 9) + wheel(76, 78, 9)],
+  erdbeere: ['Erdbeere', P('M50 94Q12 66 16 40q8-18 34-10 26-8 34 10 4 26-34 54z', '#e5243f') + [[32, 46], [50, 44], [68, 46], [40, 60], [60, 60], [50, 75]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.4" ry="3.6" fill="#ffe27a"/>`).join('') + P('M50 32 24 24l16-6-4-12 14 8 14-8-4 12 16 6z', '#3f9d3f')],
+  karotte: ['Karotte', LN('M68 30 64 8M70 30 82 10M72 32l20-8', 7, '#3f9d3f') + P('M62 24q18 2 16 18L14 92q-6 0-4-8z', '#ff8a1f') + LN('M52 42l9 8M38 60l8 7M60 62l-7-6', 3.5, '#d9620a')],
+  pilz: ['Pilz', P('M38 50h24l5 36q-17 10-34 0z', '#fff1d8') + P('M6 56q4-46 44-46t44 46q-44 14-88 0z', '#d62839') + C(32, 34, 7, '#fff') + C(56, 24, 7, '#fff') + C(74, 42, 7, '#fff') + C(50, 46, 6, '#fff')],
+  torte: ['Torte', R(14, 46, 72, 40, 6, '#ffb0c8') + P('M14 54v-4q0-12 12-12h48q12 0 12 12v4q-6 14-12 0-6 16-12 0-6 14-12 0-6 16-12 0-6 14-12 0-6 14-12 0z', '#fff6ea') + R(6, 84, 88, 7, 3, '#9fb0d8') + [[30, '#2079e0'], [50, '#2fa84f'], [70, '#8a4fd3']].map(([x, f]) => R(x - 3, 20, 6, 20, 2, f) + P(`M${x} 6q7 8 0 13-7-5 0-13z`, '#ff9f1c')).join('')],
+  schluessel: ['Schlüssel', `<circle cx="29" cy="50" r="17" fill="none" stroke="#e0a100" stroke-width="12"/>` + LN('M50 50h42M78 52v14M90 52v10', 10, '#e0a100')],
+  uhr: ['Uhr', C(50, 54, 38, '#1fa59a') + C(50, 54, 29, '#fff') + LN('M50 54V34M50 54l14 8', 5) + C(50, 54, 4, '#e5383b') + LN('M50 29v.1M75 54h.1M50 79v.1M25 54h.1', 5, '#8d93b3') + LN('M20 88l-7 7M80 88l7 7', 7, '#16766e') + C(22, 16, 11, '#ffc21a') + C(78, 16, 11, '#ffc21a')],
+  tanne: ['Tannenbaum', R(43, 78, 14, 18, 2, '#7a4323') + P('M50 42 84 82H16z', '#1f7f45') + P('M50 22 77 58H23z', '#2f9d55') + P('M50 4 69 34H31z', '#46b86c')],
+  fisch: ['Fisch', P('M66 50 96 26v48z', '#e87400') + P('M34 28q14-20 32 4z', '#e87400') + `<ellipse cx="42" cy="50" rx="36" ry="26" fill="#ff9f1c"/>` + P('M44 24q12 26 0 52h10q14-26 0-50z', '#fff') + C(22, 44, 6, '#fff') + C(21, 44, 3.2, INK) + LN('M9 58q6 4 12 1', 3)],
+  herz: ['Herz', P('M50 90Q4 58 8 34 14 10 36 14q10 2 14 14 4-12 14-14 22-4 28 20 4 24-42 56z', '#ff4f87') + LN('M21 36q1-10 11-11', 6, '#ffc0d4')],
+  brille: ['Sonnenbrille', LN('M10 42 4 30M90 42l6-12', 6, '#8a4fd3') + P('M8 38h36v14q-2 18-18 18T8 52zM56 38h36v14q-2 18-18 18T56 52z', '#3a2a6b', 'stroke="#8a4fd3" stroke-width="6" stroke-linejoin="round"') + LN('M44 44q6-5 12 0', 6, '#8a4fd3') + LN('M17 54l10-9M65 54l10-9', 4, '#a99be0')],
+  kaefer: ['Marienkäfer', C(50, 26, 17, INK) + LN('M42 12 34 3M58 12l8-9', 3) + C(50, 58, 36, '#e5383b') + LN('M50 24v70', 4) + [[33, 46], [67, 46], [29, 68], [71, 68], [43, 82], [57, 82]].map(([x, y]) => C(x, y, 6, INK)).join('') + C(43, 21, 3.5, '#fff') + C(57, 21, 3.5, '#fff')]
 };
 const TINT = ['#ffe9ec', '#fff3cc', '#e0f5e2', '#dff0ff', '#eee6fb', '#ffe8d6'];
 const svg = (inner, bg) => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0h100v100H0z" fill="${bg}"/><g transform="translate(9 9) scale(.82)">${inner}</g></svg>`;
@@ -62,11 +75,11 @@ document.body.insertBefore(Object.assign(document.createElement('main'), { id: '
 $('tiles').append(Object.assign(document.createElement('button'), { className: 'tile', id: 't-memory' }));
 
 // ---------- Auswahl ----------
-let count = store.get('mem-n', 6), mode = store.get('mem-mode', 'solo'), g = null, run = 0, busy = false;
-if (!SIZES.includes(count)) count = 6; if (!MODES[mode]) mode = 'solo';
+let count = store.get('mem-n', 15), mode = store.get('mem-mode', 'solo'), g = null, run = 0, busy = false;
+if (!SIZES.includes(count)) count = 15; if (!MODES[mode]) mode = 'solo';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const pad = inner => `<span class="pad">${inner}</span>`;
-const FACES = { solo: Art.face('lion'), duo: Art.face('lion') + Art.face('elephant'), bear: Art.face('lion') + pad(Art.face('bear')) };
+const FACES = { solo: Art.face('lion'), ...Object.fromEntries(['duo', 'tri', 'quad'].map(k => [k, WHO[k].map(w => Art.face(w[0])).join('')])), bear: Art.face('lion') + pad(Art.face('bear')) };
 async function choose() {
   const my = ++run; g = null; busy = false; $('m-play').hidden = true; $('m-choose').hidden = false; radios();
   await loadPhotos(); if (my !== run) return;
@@ -105,12 +118,12 @@ function begin(x) {
 }
 function who() {
   const { s } = g;
-  $('m-who').innerHTML = WHO[g.mode].map(([a], i) => `<div class="mp ${s.turn === i && s.players > 1 ? 'on' : ''}">${g.mode === 'bear' && i ? pad(Art.face(a)) : Art.face(a)}<b>${s.won[i].length}</b></div>`).join('');
+  $('m-who').className = s.players > 2 ? 'many' : ''; $('m-who').innerHTML = WHO[g.mode].map(([a], i) => `<div class="mp ${s.turn === i && s.players > 1 ? 'on' : ''}">${g.mode === 'bear' && i ? pad(Art.face(a)) : Art.face(a)}<b>${s.won[i].length}</b></div>`).join('');
 }
 function layout() { // so viele Spalten, dass die Karten am größten werden; volle Reihen gehen vor
-  const A = $('m-board').getBoundingClientRect(), n = g.s.cards.length, gap = 12; let best = { q: 0, v: 0 };
+  const A = $('m-board').getBoundingClientRect(), n = g.s.cards.length, gap = n > 40 ? 8 : 12; let best = { q: 0, v: 0 };
   for (let c = 2; c <= n; c++) { const r = Math.ceil(n / c), q = Math.min((A.width - gap * (c - 1)) / c, (A.height - gap * (r - 1)) / r), v = q * (n % c ? .8 : 1); if (v > best.v) best = { q, v, c }; }
-  $('m-board').style.setProperty('--q', Math.floor(best.q) + 'px'); $('m-board').style.setProperty('--c', best.c);
+  $('m-board').style.gap = gap + 'px'; $('m-board').style.setProperty('--q', Math.floor(best.q) + 'px'); $('m-board').style.setProperty('--c', best.c);
 }
 const el = i => $('m-board').children[i];
 function face(i, up) { // Das Bild steckt nur in der Karte, solange sie offen ist
@@ -119,7 +132,7 @@ function face(i, up) { // Das Bild steckt nur in der Karte, solange sie offen is
 }
 async function next(my) {
   const { s } = g, bot = g.mode === 'bear' && s.turn === 1; busy = bot; // das Kind darf sofort weitertippen
-  if (s.players > 1) { await sleep(600); if (my !== run || (s.open.length && !bot)) return; speak(s.turn || g.mode === 'duo' ? WHO[g.mode][s.turn][1] + ' ist dran!' : 'Du bist dran!'); }
+  if (s.players > 1) { await sleep(600); if (my !== run || (s.open.length && !bot)) return; speak(s.turn || g.mode !== 'bear' ? WHO[g.mode][s.turn][1] + ' ist dran!' : 'Du bist dran!'); }
   if (bot) bear(my);
 }
 async function bear(my) {
@@ -152,8 +165,8 @@ async function take(from, to) {
 async function finish(my) {
   await sleep(400); if (my !== run) return;
   const { s, set } = g, W = WHO[g.mode], best = M.leaders(s), tie = s.players > 1 && best.length > 1, bear = g.mode === 'bear' && !tie && best[0] === 1;
-  const t = s.players === 1 ? 'Alle gefunden!' : tie ? 'Gleich viele! Beide gewinnen!' : best[0] || g.mode === 'duo' ? W[best[0]][1] + ' hat gewonnen!' : 'Du hast gewonnen!';
-  const m = g.mode, n = s.cards.length / 2, art = tie ? `<div class="both">${W.map(w => Art.face(w[0])).join('')}</div>` : Art.face(W[best[0]][0]);
+  const t = s.players === 1 ? 'Alle gefunden!' : tie ? `Gleich viele! ${best.length > 2 ? 'Alle' : 'Beide'} gewinnen!` : best[0] || g.mode !== 'bear' ? W[best[0]][1] + ' hat gewonnen!' : 'Du hast gewonnen!';
+  const m = g.mode, n = s.cards.length / 2, art = tie ? `<div class="both">${best.map(i => Art.face(W[i][0])).join('')}</div>` : Art.face(W[best[0]][0]);
   win(art, t, !bear, async () => { await loadPhotos(); begin({ mode: m, set, s: M.newGame(draw(set, n), W.length) }); });
   speak(t + (bear ? ' Nochmal?' : ' Super!'));
 }
