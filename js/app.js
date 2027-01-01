@@ -230,7 +230,7 @@ function hold(b, fn) {
   b.onpointerleave = b.onpointercancel = stop; b.oncontextmenu = e => e.preventDefault();
   b.onkeydown = e => { if (e.key === 'Enter') fn(); };
 }
-hold($('gear'), settings);
+hold($('gear'), () => { settings(); screens[cur]?.settings?.(); });
 
 const TOG = [['skip', 'Aussetzen', 'Der Nächste ist nicht dran'], ['rev', 'Richtungswechsel', 'Es geht andersherum weiter'], ['wild', 'Farbe wünschen', 'Passt immer, neue Farbe aussuchen'], ['d1', 'Zieh 1', 'Der Nächste zieht eine Karte und setzt aus'], ['d2', 'Zieh 2', 'Der Nächste zieht zwei Karten und setzt aus'], ['uno', '„Uno!“ rufen', 'Wer es vergisst, zieht zwei Karten']];
 const HARD = [['drawUntil', 'Ziehen, bis es passt', 'Statt nur einer Karte'], ['stack', 'Ziehkarten weitergeben', 'Mit eigener Plus-Karte kontern, der Nächste zieht alles']];
@@ -253,10 +253,11 @@ function settings() {
   ${row('Puzzle-Vorlage', seg('ghost', [['pic', 'blasses Bild'], ['lines', 'Umrisse'], ['off', 'leer']]))}
   ${tog(['pzhelp', 'Puzzle-Hilfe', 'Nach drei Fehlversuchen leuchtet der richtige Platz'])}
   <h3>Wimmelbild</h3>${tog(['wihelp', 'Such-Hilfe', 'Nach drei Fehlversuchen oder 30 Sekunden leuchtet das Gesuchte'])}
+  <h3>Unsere Reise</h3><div id="trip-set"></div>
   <h3>Hilfe und Ton</h3>${row('Passende Karten leuchten', seg('hint', [['now', 'sofort'], ['soon', 'nach 6 s'], ['off', 'nie']]))}
   ${tog(['voice', 'Ansagen vorlesen'])}${tog(['sound', 'Töne'])}
   <label class="line"><span>Name des Kindes<small>Bleibt nur auf diesem Gerät</small></span><input type="text" id="o-name" maxlength="20" autocomplete="off" value="${esc(cfg.name)}"></label>`;
-  $('set').hidden = false; $('form').scrollTop = y; screens.puzzle.manage($('own'));
+  $('set').hidden = false; $('form').scrollTop = y; screens.puzzle.manage($('own')); screens.trip.manage($('trip-set'));
 }
 $('form').onsubmit = e => e.preventDefault();
 $('form').oninput = e => { if (e.target.id === 'o-name') { cfg.name = e.target.value.trim(); store.set('cfg', cfg); title(); } };
