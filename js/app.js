@@ -205,7 +205,7 @@ function confetti() {
 }
 const screens = { game: { back: home } }; let cur = 'home';
 function show(name) {
-  cur = name; for (const n of ['home', 'game', 'paint', 'puzzle']) $(n).hidden = n !== name;
+  cur = name; document.querySelectorAll('main').forEach(m => m.hidden = m.id !== name);
   $('menu').hidden = name === 'home'; $('end').hidden = $('pick').hidden = $('which').hidden = true;
 }
 function begin(saved) { gen++; if (unoDone) unoDone(false); s = saved || E.newGame(cfg); busy = false; $('act').replaceChildren(); save(); show('game'); render(); tone(440, 550); go(); }
@@ -246,9 +246,9 @@ function settings() {
   ${TOG.map(tog).join('')}<h3>Zusatzregeln</h3>${HARD.map(tog).join('')}
   <h3>Spiel</h3>${row('Mitspieler', seg('bots', [[1, '1'], [2, '2'], [3, '3']]))}${row('Karten am Anfang', seg('handSize', [[3, '3'], [4, '4'], [5, '5'], [6, '6'], [7, '7']]))}
   ${row('Mitspieler spielen', seg('skill', [['kind', 'nett'], ['normal', 'normal'], ['clever', 'schlau']]))}
-  <p class="note">Regeln und Mitspieler gelten ab dem nächsten neuen Spiel.</p>
+  <p class="note">Regeln und Mitspieler gelten ab dem nächsten neuen Spiel. „nett“, „normal“ oder „schlau“ gilt auch für den Bären beim Memory.</p>
   <h3>Malen</h3>${tog(['inside', 'Nicht über den Rand malen', 'Der Stift färbt nur die Fläche, in der er ansetzt'])}
-  <h3>Puzzlebilder</h3><p class="note">Eigene Bilder bleiben auf diesem Gerät und werden nirgends hochgeladen.</p><div id="own"></div>
+  <h3>Eigene Bilder</h3><p class="note">Für Puzzles und Memory. Die Bilder bleiben auf diesem Gerät und werden nirgends hochgeladen.</p><div id="own"></div>
   <label class="add">Bilder hinzufügen<input type="file" id="o-file" accept="image/*" multiple></label>
   ${row('Puzzle-Vorlage', seg('ghost', [['pic', 'blasses Bild'], ['lines', 'Umrisse'], ['off', 'leer']]))}
   ${tog(['pzhelp', 'Puzzle-Hilfe', 'Nach drei Fehlversuchen leuchtet der richtige Platz'])}
@@ -273,7 +273,7 @@ function title() { const n = cfg.name; $('title').textContent = n ? (/[sßxz]$/i
 // ---------- Start ----------
 title(); show('home'); addEventListener('resize', () => s ? render() : screens[cur]?.refresh?.());
 document.addEventListener('gesturestart', e => e.preventDefault());
-window.App = { $, store, cfg: () => cfg, tone, speak, confetti, hold, show, home, win, screens };
+window.App = { $, store, cfg: () => cfg, tone, speak, confetti, hold, show, home, win, screens, tile };
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   if (navigator.serviceWorker.controller) { // neue Fassung geladen: auf der Startseite gleich übernehmen
     let once; navigator.serviceWorker.oncontrollerchange = () => { if (!once && cur === 'home' && $('set').hidden) { once = true; location.reload(); } };
