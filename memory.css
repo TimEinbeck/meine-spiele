@@ -1,6 +1,8 @@
 /* Startseite: genau vier Spiele stehen in einer Reihe (hochkant zwei und zwei) */
 @media(orientation:landscape){#tiles:has(>:nth-child(4):last-child) .tile{width:min(21vw,270px)}}
 @media(orientation:portrait){#tiles:has(>:nth-child(4):last-child) .tile{width:min(38vw,300px)}}
+/* ab fünf Spielen höchstens drei je Reihe */
+#tiles:has(>:nth-child(5)){max-width:calc(max(90vh,450px) + 6vw + 4px)}
 #memory{padding-top:max(14px,env(safe-area-inset-top))}
 #m-choose{display:flex;flex-direction:column;gap:16px;height:100%}#m-sets{flex:1}
 #m-counts{display:flex;justify-content:center;gap:12px;padding:0 64px}
