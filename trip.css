@@ -8,7 +8,7 @@
 [data-st=shut] .in{opacity:.85}.bob{animation:bob 2.4s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
 #tsay{position:absolute;top:max(14px,env(safe-area-inset-top));left:80px;right:80px;display:grid;justify-items:center;gap:8px;pointer-events:none;text-align:center}
 #tsay b{background:#fff;color:var(--night);border-radius:99px;padding:.2em .9em;font-size:clamp(20px,3vw,30px);font-weight:800;pointer-events:auto}
-#tsay i{background:var(--night);border-radius:24px;padding:8px 14px;max-width:min(100%,520px);display:flex;flex-wrap:wrap;justify-content:center;gap:5px}#tsay i svg{width:28px;height:28px}
+
 #trip:not([hidden])~.hold{background:#212a6bb3}
 #tleft{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));background:#212a6bcc;border-radius:99px;padding:8px 18px;font-size:19px}#tleft:empty{display:none}
 #tbox{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:#fff;box-shadow:0 6px 20px #1a1f5a66}
@@ -32,3 +32,9 @@
 #trip-set select,#trip-set input{font:inherit;color:inherit;background:#fff;border:2px solid #c5c3da;border-radius:12px;min-height:44px;padding:6px 10px;width:min(290px,64%);user-select:text;-webkit-user-select:text}#trip-set .line select{width:200px;flex:none}
 #trip-set .tb,#trip-set fieldset button{background:#e9e7f6;border-radius:99px;min-height:44px;padding:8px 18px;margin:8px 8px 0 0}#trip-set button:disabled{opacity:.4}#trip-set .bad{color:#b3261e}
 #set h3:has(+#trip-set){scroll-margin-top:64px}
+#tbox.moon{background:#212a6b;padding:8px}#tbox.moon:not(.ready) svg{opacity:1}
+#moons{position:absolute;inset:0;background:linear-gradient(#171a52,#4b3f9a);display:flex;flex-direction:column;align-items:center;gap:14px;padding:max(14px,env(safe-area-inset-top)) 8px 8px}
+#moons>b{background:#fff;color:var(--night);border-radius:99px;padding:.2em .9em;font-size:clamp(20px,3vw,30px);font-weight:800}
+#moons>div{display:grid;gap:8px;justify-content:center;align-content:center;flex:1}#moons svg{display:block;width:100%;overflow:visible}
+#moons .shut{opacity:.42}#moons .did>svg>circle:first-child{fill:#cfd6f5}#moons .free{animation:gjump .6s ease-in-out infinite alternate;filter:drop-shadow(0 0 12px #ffe27a)}
+#go{transition:transform 1.4s ease-in}.hint{animation:pop .4s infinite alternate}
