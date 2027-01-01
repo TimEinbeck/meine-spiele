@@ -20,9 +20,11 @@ const Art = (() => {
     monkey: two(() => c(13, 51, 13, '#8a5433') + c(14, 51, 7.5, '#f2c49b')) + c(50, 50, 37, '#8a5433') + two(() => c(38, 46, 14, '#f2c49b')) + e(50, 66, 25, 17, '#f2c49b') + eyes(46, 11) + ln('M47 58h.1M53 58h.1', 3.5, '#8a5433') + smile(67, 11),
     bear: two(() => c(21, 23, 15, '#8f5a32') + c(22, 24, 8, '#dba777')) + c(50, 53, 38, '#b0743f') + e(50, 65, 17, 13, '#f0cfa4') + e(50, 59, 6.5, 4.5, '#2b2340') + eyes(47, 16) + smile(67, 7),
     rabbit: two(() => e(33, 26, 9, 24, '#f6f0ff', -8) + e(33, 27, 4.5, 17, '#ffb3c4', -8)) + c(50, 62, 32, '#f6f0ff') + eyes(58, 14) + e(50, 67, 4.5, 3.5, '#ff7f9c') + p('M45 74h10v8h-10z', '#fff', 'stroke="#c9bfe0"') + ln('M50 71v10M42 73q4 3 8 0 4 3 8 0', 2) + cheeks(68, 22),
+    tiger: two(() => c(22, 22, 13, '#f08a24') + c(23, 23, 7, '#fff0dc')) + c(50, 53, 37, '#f79a32') + two(() => e(39, 67, 14, 12, '#fff5e6')) + ln('M50 17v13M39 20l3 10M61 20l-3 10M14 48l13 3M14 62l12-1M86 48l-13 3M86 62l-12-1', 5, '#3b2a2a') + eyes(48, 15, 5.5) + p('M43 58h14l-7 8z', '#e8607c') + ln('M50 65q-6 8-12 2M50 65q6 8 12 2'),
+    giraffe: two(() => ln('M39 22V8', 5, '#c98a2b') + c(39, 8, 5.5, '#7a4a1e') + e(17, 37, 14, 7, '#f2bd4b', 20)) + e(50, 46, 29, 32, '#ffd067') + c(33, 28, 6, '#c9822b') + c(67, 30, 7, '#c9822b') + c(50, 22, 5, '#c9822b') + e(50, 71, 25, 19, '#fff0cf') + eyes(46, 15, 5.5) + c(42, 65, 2.5, '#8a5a2b') + c(58, 65, 2.5, '#8a5a2b') + smile(76, 8) + cheeks(58, 27),
     fox: two(() => p('M12 10l30 18-24 24z', '#d9541e') + p('M19 21l15 10-12 12z', '#4a2a2a')) + p('M12 42q38-36 76 0-4 34-38 48Q16 76 12 42z', '#f47a2c') + two(() => p('M14 52q22-2 36 38-32-12-36-38z', '#fff5ea')) + eyes(50, 15) + e(50, 79, 6, 5, '#2b2340')
   };
-  const ORDER = ['turtle', 'lion', 'elephant', 'frog', 'pig', 'panda', 'cat', 'penguin', 'monkey'];
+  const ORDER = ['turtle', 'lion', 'elephant', 'frog', 'giraffe', 'panda', 'tiger', 'penguin', 'monkey'];
   const HEX = { red: '#e5383b', yellow: '#ffc21a', green: '#2fa84f', blue: '#2079e0' };
   const COLORNAME = { red: 'Rot', yellow: 'Gelb', green: 'Grün', blue: 'Blau' };
   const face = n => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true">${A[n]}</svg>`;
@@ -30,21 +32,26 @@ const Art = (() => {
   const skip = s => `<circle cx="50" cy="50" r="36" fill="none" stroke="${s}" stroke-width="13"/><path d="M25 75 75 25" stroke="${s}" stroke-width="13"/>`;
   const rev = s => `<g fill="none" stroke="${s}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M14 66V50q0-16 16-16h50M64 16l18 18-18 18"/><path d="M86 48v10q0 16-16 16H20M36 56 18 74l18 18"/></g>`;
   const wild = '<path d="M50 50V8a42 42 0 0 1 42 42z" fill="#ffc21a"/><path d="M50 50h42a42 42 0 0 1-42 42z" fill="#2fa84f"/><path d="M50 50v42A42 42 0 0 1 8 50z" fill="#2079e0"/><path d="M50 50H8A42 42 0 0 1 50 8z" fill="#e5383b"/>';
+  const RAYS = `<g fill="#fff" opacity=".16">${Array.from({ length: 12 }, (_, i) => `<path d="M50 79 41 -41h18z" transform="rotate(${i * 30} 50 79)"/>`).join('')}</g>`;
   function inner(k, v) {
     const ink = k.c === 'yellow' ? '#3a2c00' : '#fff';
     const bg = k.c ? HEX[k.c] : '#26263f';
     const at = (g, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`;
+    const twice = g => g + `<g transform="rotate(180 50 70)">${g}</g>`; // Ecken oben links und unten rechts
+    const edge = 'stroke="#26263f" stroke-width="2.5"';
     let mid, tag;
-    if (typeof v === 'number') {
-      mid = c(50, 78, 41, '#fff') + at(A[ORDER[v]], 14, 42, .72);
-      tag = txt(18, 30, 32, v, ink) + `<g transform="rotate(180 50 70)">${txt(18, 30, 32, v, ink)}</g>`;
+    if (typeof v === 'number') { // großes Tier mit weißem Rand wie ein Aufkleber, damit es auf jeder Farbe gut zu sehen ist
+      const a = A[ORDER[v]];
+      mid = RAYS + at(`<g stroke="#fff" stroke-width="9" stroke-linejoin="round">${a}</g>${a}`, 7, 31, .86);
+      tag = txt(17, 33, 36, v, ink) + `<g transform="rotate(180 50 70)">${txt(12, 23, 24, v, ink)}</g>`;
     } else if (v === 'd1' || v === 'd2') {
-      const n = v === 'd1' ? 1 : 2, one = (x, r) => `<rect x="${x}" y="48" width="30" height="42" rx="5" fill="#fff" stroke="#26263f" stroke-width="3" transform="rotate(${r} ${x + 15} 70)"/>`;
-      mid = (n === 1 ? one(35, 0) : one(22, -10) + one(48, 10)) + txt(50, 124, 34, '+' + n, ink);
-      tag = txt(22, 30, 26, '+' + n, ink);
+      const one = (x, y, r, f) => `<g transform="rotate(${r} ${x + 17} ${y + 24})"><rect x="${x}" y="${y}" width="34" height="48" rx="6" fill="#fff" ${edge}/><rect x="${x + 4}" y="${y + 4}" width="26" height="40" rx="3" fill="${f}"/></g>`;
+      const [f1, f2] = Object.keys(HEX).filter(n => n !== k.c).map(n => HEX[n]);
+      mid = RAYS + (v === 'd1' ? one(33, 46, 0, f1) : one(20, 48, -12, f1) + one(46, 44, 10, f2));
+      tag = twice(txt(24, 31, 30, v === 'd1' ? '+1' : '+2', ink));
     } else {
-      const g = v === 'skip' ? skip(ink) : v === 'rev' ? rev(ink) : wild;
-      mid = at(g, 15, 35, .7); tag = at(g, 7, 7, .22) + at(g, 71, 111, .22);
+      const g = v === 'skip' ? skip(ink) : v === 'rev' ? rev(ink) : `<circle cx="50" cy="50" r="48" fill="#fff"/>${wild}`;
+      mid = (k.c ? RAYS : '') + at(g, 11, 31, .78); tag = twice(at(g, 6, 6, .25));
     }
     return `<svg viewBox="0 0 100 140" aria-hidden="true"><path fill="${bg}" d="M0 0h100v140H0z"/>${mid}${tag}</svg>`;
   }
