@@ -134,7 +134,7 @@ const Wimmelbilder = (() => {
   const ZONES = {
     flughafen: { o: [70, 120, 1060, 90], w: [70, 270, 1060, 24], u: [55, 400, 1090, 248] },
     strand: { o: [150, 70, 850, 80], w: [130, 280, 940, 86], u: [60, 480, 1080, 168] },
-    dschungel: { o: [70, 105, 1060, 150], w: [70, 376, 1060, 26], u: [60, 500, 1080, 148] },
+    dschungel: { o: [70, 105, 1060, 150], w: [70, 360, 1060, 20], u: [60, 500, 1080, 148] },
   };
   const TITEL = { flughafen: 'Flughafen', strand: 'Strand', dschungel: 'Dschungel' };
   return { I, V, B, ZONES, TITEL, person };
