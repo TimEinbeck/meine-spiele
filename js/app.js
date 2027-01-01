@@ -6,7 +6,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch {} }
 };
 const BOTS = [{ n: 'Der Bär', a: 'bear' }, { n: 'Der Hase', a: 'rabbit' }, { n: 'Der Fuchs', a: 'fox' }];
-const DEFAULTS = { ...E.ORIGINAL, hint: 'soon', sound: true, voice: true, ghost: 'pic', pzhelp: true, name: '' };
+const DEFAULTS = { ...E.ORIGINAL, hint: 'soon', sound: true, voice: true, ghost: 'pic', pzhelp: true, inside: true, name: '' };
 let cfg = { ...DEFAULTS, ...store.get('cfg', {}) };
 if (typeof cfg.ghost === 'boolean') cfg.ghost = cfg.ghost ? 'pic' : 'off'; // frühere Fassung kannte nur an/aus
 let s = null, gen = 0, busy = false, hintTimer, unoDone = null, msg = '';
@@ -247,6 +247,7 @@ function settings() {
   <h3>Spiel</h3>${row('Mitspieler', seg('bots', [[1, '1'], [2, '2'], [3, '3']]))}${row('Karten am Anfang', seg('handSize', [[3, '3'], [4, '4'], [5, '5'], [6, '6'], [7, '7']]))}
   ${row('Mitspieler spielen', seg('skill', [['kind', 'nett'], ['normal', 'normal'], ['clever', 'schlau']]))}
   <p class="note">Regeln und Mitspieler gelten ab dem nächsten neuen Spiel.</p>
+  <h3>Malen</h3>${tog(['inside', 'Nicht über den Rand malen', 'Der Stift färbt nur die Fläche, in der er ansetzt'])}
   <h3>Puzzlebilder</h3><p class="note">Eigene Bilder bleiben auf diesem Gerät und werden nirgends hochgeladen.</p><div id="own"></div>
   <label class="add">Bilder hinzufügen<input type="file" id="o-file" accept="image/*" multiple></label>
   ${row('Puzzle-Vorlage', seg('ghost', [['pic', 'blasses Bild'], ['lines', 'Umrisse'], ['off', 'leer']]))}
