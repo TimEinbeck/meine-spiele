@@ -17,3 +17,8 @@ test('Falsche Angaben werden erklärt, spätere Flüge fallen dann weg',()=>{
 test('Noch wie oft schlafen; Start verschieben behält die Dauer',()=>{
   const l=T.legs(F);A.equal(T.sleeps(l,T.toUTC('2030-03-08T23:30','Europe/Berlin')),2);A.equal(T.sleeps(l,T.toUTC('2030-03-10T00:10','Europe/Berlin')),0);
   const now=T.toUTC('2030-03-10T16:12','Europe/Berlin')+4e4,f=T.shift(F[0],now);A.equal(f.dep,'2030-03-10T16:12');A.equal(f.arr,'2030-03-10T23:42');});
+test('Mond-Kalender: jeden Tag ein Mond mehr, Verpasstes bleibt offen',()=>{
+  const free=c=>c.doors.filter(d=>d.free).map(d=>d.n);
+  let c=T.calendar('2030-02-26','2030-03-10','2030-02-26');A.equal(c.left,12);A.equal(c.doors.length,13);A.deepEqual(free(c),[12]);A.equal(c.doors[0].day,'2030-02-26');A.equal(c.doors.at(-1).day,'2030-03-10');
+  A.deepEqual(free(T.calendar('2030-02-26','2030-03-10','2030-03-01')),[12,11,10,9]);A.equal(free(T.calendar('2030-02-26','2030-03-10','2030-03-10')).length,13);
+  A.equal(T.calendar('2030-02-26','2030-03-10','2030-03-11'),null);c=T.calendar('2030-01-01','2030-03-10','2030-01-01');A.equal(c.left,68);A.deepEqual(free(c),[]);A.equal(c.doors[0].n,31);});

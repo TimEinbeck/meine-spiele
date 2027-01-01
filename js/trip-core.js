@@ -60,6 +60,14 @@
     const l = leg(f); if (l.err) return f;
     const t = Math.floor(now / 6e4) * 6e4; return { ...f, dep: toLocal(t, AIRPORTS[f.a].tz), arr: toLocal(t + l.arr - l.dep, AIRPORTS[f.b].tz) };
   };
-  const api = { AIRPORTS, toUTC, toLocal, leg, legs, total, status, at, gifts, due, sleeps, shift };
+  // Mond-Kalender: Mond n gehört zu dem Tag, an dem noch n Mal geschlafen wird, 0 ist der Abflugtag.
+  const gap = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 864e5);
+  const addDays = (day, n) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10);
+  function calendar(start, dep, today) { // alles als JJJJ-MM-TT; null, wenn es nichts zu zählen gibt
+    const left = gap(today, dep); if (!(left >= 0 && left < 400)) return null;
+    const top = Math.min(31, Math.max(left > 31 ? 31 : left, gap(start, dep) || 0));
+    return { left, doors: Array.from({ length: top + 1 }, (_, i) => ({ n: top - i, day: addDays(dep, i - top), free: top - i >= left })) };
+  }
+  const api = { calendar, AIRPORTS, toUTC, toLocal, leg, legs, total, status, at, gifts, due, sleeps, shift };
   if (typeof module !== 'undefined') module.exports = api; else root.TripCore = api;
 })(typeof self !== 'undefined' ? self : this);
