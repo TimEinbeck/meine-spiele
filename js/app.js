@@ -6,7 +6,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch {} }
 };
 const BOTS = [{ n: 'Der Bär', a: 'bear' }, { n: 'Der Hase', a: 'rabbit' }, { n: 'Der Fuchs', a: 'fox' }];
-const DEFAULTS = { ...E.ORIGINAL, hint: 'soon', sound: true, voice: true, name: '' };
+const DEFAULTS = { ...E.ORIGINAL, hint: 'soon', sound: true, voice: true, ghost: true, name: '' };
 let cfg = { ...DEFAULTS, ...store.get('cfg', {}) };
 let s = null, gen = 0, busy = false, hintTimer, unoDone = null, msg = '';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -184,12 +184,16 @@ function pickColor() { $('pick').hidden = false; speak('Welche Farbe?'); return 
 $('colors').innerHTML = E.COLORS.map(c => `<button data-c="${c}" aria-label="${Art.COLORNAME[c]}" style="background:${Art.HEX[c]}"></button>`).join('');
 $('pick').onclick = e => picked(e.target.dataset.c);
 
+// Gewonnen-Fenster, auch fürs Puzzle
+let onAgain;
+function win(pic, t, good, again, label = 'Nochmal') {
+  $('winner').innerHTML = pic; $('wintext').textContent = t; $('again').textContent = label; $('end').hidden = false; onAgain = again;
+  if (good) { tone(523, 659, 784, 1047); confetti(); } else tone(440, 392, 440);
+}
 function finish() {
   gen++; busy = true; save(); $('act').replaceChildren(); say('', '');
-  const w = s.winner; $('winner').innerHTML = Art.face(w ? BOTS[w - 1].a : 'lion');
-  const t = w ? `${BOTS[w - 1].n} hat gewonnen!` : 'Du hast gewonnen!'; $('wintext').textContent = t;
-  $('end').hidden = false; speak(t + (w ? ' Nochmal?' : ' Super!'));
-  if (w) tone(440, 392, 440); else { tone(523, 659, 784, 1047); confetti(); }
+  const w = s.winner, t = w ? `${BOTS[w - 1].n} hat gewonnen!` : 'Du hast gewonnen!';
+  win(Art.face(w ? BOTS[w - 1].a : 'lion'), t, !w, () => begin()); speak(t + (w ? ' Nochmal?' : ' Super!'));
 }
 function confetti() {
   if (calm) return;
@@ -198,13 +202,24 @@ function confetti() {
     e.animate([{ transform: 'none' }, { transform: `translate(${Math.random() * 200 - 100}px,110vh) rotate(${Math.random() * 1400}deg)` }], { duration: 2200 + Math.random() * 2200, delay: Math.random() * 900 }).onfinish = () => e.remove();
   }
 }
-function show(game) {
-  $('home').hidden = game; $('game').hidden = !game; $('menu').hidden = !game; $('end').hidden = $('pick').hidden = true;
-  if (!game) { const sv = store.get('game'); $('resume').hidden = !sv; $('start').textContent = sv ? 'Neues Spiel' : 'Spielen'; }
+const screens = { game: { back: home } }; let cur = 'home';
+function show(name) {
+  cur = name; for (const n of ['home', 'game', 'paint', 'puzzle']) $(n).hidden = n !== name;
+  $('menu').hidden = name === 'home'; $('end').hidden = $('pick').hidden = $('which').hidden = true;
 }
-function begin(saved) { gen++; if (unoDone) unoDone(false); s = saved || E.newGame(cfg); busy = false; $('act').replaceChildren(); save(); show(true); render(); tone(440, 550); go(); }
-function home() { gen++; if (unoDone) unoDone(false); save(); s = null; clearTimeout(hintTimer); window.speechSynthesis?.cancel(); show(false); }
-$('start').onclick = () => begin(); $('again').onclick = () => begin(); $('resume').onclick = () => begin(store.get('game'));
+function begin(saved) { gen++; if (unoDone) unoDone(false); s = saved || E.newGame(cfg); busy = false; $('act').replaceChildren(); save(); show('game'); render(); tone(440, 550); go(); }
+function home() {
+  if (s) { gen++; if (unoDone) unoDone(false); save(); s = null; clearTimeout(hintTimer); }
+  window.speechSynthesis?.cancel(); show('home');
+}
+$('start').onclick = () => begin(); $('again').onclick = () => { $('end').hidden = true; onAgain(); }; $('resume').onclick = () => begin(store.get('game'));
+$('which').onclick = e => { if (e.target === $('which')) $('which').hidden = true; };
+$('menu').onclick = () => screens[cur].back();
+const tile = (id, pic, t, fn) => { $(id).innerHTML = pic + `<b>${t}</b>`; $(id).onclick = () => { tone(440, 550); speak(t); fn(); }; };
+tile('t-cards', `<span class="fan3">${[['red', 1], ['yellow', 3], ['blue', 7]].map(([c, v]) => `<i class="card">${Art.card({ c, v })}</i>`).join('')}</span>`, 'Karten',
+  () => store.get('game') ? $('which').hidden = false : begin());
+tile('t-paint', Scenes.icons.paint, 'Malen', () => screens.paint.open());
+tile('t-puzzle', Scenes.icons.puzzle, 'Puzzeln', () => screens.puzzle.open());
 
 // ---------- Elternbereich: nur durch Gedrückthalten ----------
 function hold(b, fn) {
@@ -214,7 +229,7 @@ function hold(b, fn) {
   b.onpointerleave = b.onpointercancel = stop; b.oncontextmenu = e => e.preventDefault();
   b.onkeydown = e => { if (e.key === 'Enter') fn(); };
 }
-hold($('menu'), home); hold($('gear'), settings);
+hold($('gear'), settings);
 
 const TOG = [['skip', 'Aussetzen', 'Der Nächste ist nicht dran'], ['rev', 'Richtungswechsel', 'Es geht andersherum weiter'], ['wild', 'Farbe wünschen', 'Passt immer, neue Farbe aussuchen'], ['d1', 'Zieh 1', 'Der Nächste zieht eine Karte und setzt aus'], ['d2', 'Zieh 2', 'Der Nächste zieht zwei Karten und setzt aus'], ['uno', '„Uno!“ rufen', 'Wer es vergisst, zieht zwei Karten']];
 const HARD = [['drawUntil', 'Ziehen, bis es passt', 'Statt nur einer Karte'], ['stack', 'Ziehkarten weitergeben', 'Mit eigener Plus-Karte kontern, der Nächste zieht alles']];
@@ -231,28 +246,35 @@ function settings() {
   <h3>Spiel</h3>${row('Mitspieler', seg('bots', [[1, '1'], [2, '2'], [3, '3']]))}${row('Karten am Anfang', seg('handSize', [[3, '3'], [4, '4'], [5, '5'], [6, '6'], [7, '7']]))}
   ${row('Mitspieler spielen', seg('skill', [['kind', 'nett'], ['normal', 'normal'], ['clever', 'schlau']]))}
   <p class="note">Regeln und Mitspieler gelten ab dem nächsten neuen Spiel.</p>
+  <h3>Puzzlebilder</h3><p class="note">Eigene Bilder bleiben auf diesem Gerät und werden nirgends hochgeladen.</p><div id="own"></div>
+  <label class="add">Bilder hinzufügen<input type="file" id="o-file" accept="image/*" multiple></label>
+  ${tog(['ghost', 'Vorlage zeigen', 'Das fertige Bild scheint blass durch'])}
   <h3>Hilfe und Ton</h3>${row('Passende Karten leuchten', seg('hint', [['now', 'sofort'], ['soon', 'nach 6 s'], ['off', 'nie']]))}
   ${tog(['voice', 'Ansagen vorlesen'])}${tog(['sound', 'Töne'])}
   <label class="line"><span>Name des Kindes<small>Bleibt nur auf diesem Gerät</small></span><input type="text" id="o-name" maxlength="20" autocomplete="off" value="${esc(cfg.name)}"></label>`;
-  $('set').hidden = false; $('form').scrollTop = y;
+  $('set').hidden = false; $('form').scrollTop = y; screens.puzzle.manage($('own'));
 }
 $('form').onsubmit = e => e.preventDefault();
 $('form').oninput = e => { if (e.target.id === 'o-name') { cfg.name = e.target.value.trim(); store.set('cfg', cfg); title(); } };
 $('form').onchange = e => {
   const t = e.target; if (t.id === 'o-name') return;
+  if (t.id === 'o-file') return screens.puzzle.add([...t.files], $('own')).then(() => t.value = '');
   if (t.dataset.k) cfg[t.dataset.k] = t.checked;
   else if (t.name === 'level') Object.assign(cfg, E.LEVELS[t.value]);
   else cfg[t.name] = isNaN(t.value) ? t.value : +t.value;
   store.set('cfg', cfg); settings();
 };
-$('form').onclick = e => { if (e.target.id === 'close') { $('set').hidden = true; if (s && !$('game').hidden) renderHand(); } };
+$('form').onclick = e => { if (e.target.id === 'close') { $('set').hidden = true; if (s) renderHand(); else screens[cur]?.refresh?.(); } };
 function title() { const n = cfg.name; $('title').textContent = n ? (/[sßxz]$/i.test(n) ? n + '’' : n + 's') + ' Spiele' : 'Meine Spiele'; }
 
 // ---------- Start ----------
-title(); $('cast').innerHTML = BOTS.map(b => b.a).sort((a, b) => (a === 'bear') - (b === 'bear')).map((_, i) => Art.face(['rabbit', 'bear', 'fox'][i])).join('');
-show(false); addEventListener('resize', () => s && render());
+title(); show('home'); addEventListener('resize', () => s ? render() : screens[cur]?.refresh?.());
 document.addEventListener('gesturestart', e => e.preventDefault());
+window.App = { $, store, cfg: () => cfg, tone, speak, confetti, hold, show, home, win, screens };
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  if (navigator.serviceWorker.controller) { // neue Fassung geladen: auf der Startseite gleich übernehmen
+    let once; navigator.serviceWorker.oncontrollerchange = () => { if (!once && cur === 'home' && $('set').hidden) { once = true; location.reload(); } };
+  }
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)
     .then(() => { $('offline').textContent = 'Bereit für offline'; navigator.storage?.persist?.(); }).catch(() => {});
 }

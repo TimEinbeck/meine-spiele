@@ -25,7 +25,7 @@ const Art = (() => {
   const ORDER = ['turtle', 'lion', 'elephant', 'frog', 'pig', 'panda', 'cat', 'penguin', 'monkey'];
   const HEX = { red: '#e5383b', yellow: '#ffc21a', green: '#2fa84f', blue: '#2079e0' };
   const COLORNAME = { red: 'Rot', yellow: 'Gelb', green: 'Grün', blue: 'Blau' };
-  const face = n => `<svg viewBox="0 0 100 100" aria-hidden="true">${A[n]}</svg>`;
+  const face = n => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true">${A[n]}</svg>`;
   const txt = (x, y, s, t, f, more = '') => `<text x="${x}" y="${y}" font-size="${s}" font-weight="900" fill="${f}" text-anchor="middle" font-family="ui-rounded,'SF Pro Rounded',Nunito,system-ui,sans-serif" ${more}>${t}</text>`;
   const skip = s => `<circle cx="50" cy="50" r="36" fill="none" stroke="${s}" stroke-width="13"/><path d="M25 75 75 25" stroke="${s}" stroke-width="13"/>`;
   const rev = s => `<g fill="none" stroke="${s}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M14 66V50q0-16 16-16h50M64 16l18 18-18 18"/><path d="M86 48v10q0 16-16 16H20M36 56 18 74l18 18"/></g>`;
@@ -52,5 +52,5 @@ const Art = (() => {
   const ring = `<svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 62A33 33 0 1 1 50 83M34 69 19 61 10 76"/></svg>`;
   const names = { skip: 'Aussetzen', rev: 'Richtungswechsel', d1: 'Zieh eine', d2: 'Zieh zwei', wild: 'Farbe wünschen' };
   const label = k => (k.c ? COLORNAME[k.c] + ' ' : '') + (names[k.v] ?? k.v);
-  return { face, card: k => inner(k, k.v), back, ring, label, HEX, COLORNAME };
+  return { raw: A, face, card: k => inner(k, k.v), back, ring, label, HEX, COLORNAME };
 })();
