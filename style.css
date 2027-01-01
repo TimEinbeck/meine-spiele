@@ -78,7 +78,7 @@ h1{font-size:clamp(40px,8vw,84px);line-height:1.05;margin:0;font-weight:800}
 #studio{display:grid;grid-template-columns:84px minmax(0,1fr) 148px;gap:14px;height:100%;align-items:center}
 #sheet{position:relative;aspect-ratio:4/3;width:min(100%,calc((100vh - 28px)*4/3));margin:auto;background:#fff;border-radius:18px;overflow:hidden;touch-action:none;box-shadow:0 6px 24px #1a1f5a66}
 #sheet canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#tools,#paints{padding-top:60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#tools,#paints,#stamps{padding-top:60px}#paints .rb{width:138px;border-radius:99px;background:linear-gradient(90deg,#e5383b,#ff8a1f,#ffd21f,#2fa84f,#2079e0,#8a4fd3)}#stamps button{background:#fff;border-radius:20px;padding:4px}#stamps .on{outline:6px solid var(--yellow)}#stamps svg{display:block;width:100%;height:100%}
 .bar button{width:64px;height:64px;border-radius:50%;border:4px solid #fff}#tools button{background:#fff;color:var(--night);border-radius:20px;padding:8px}#tools button:nth-child(-n+4){color:var(--c)}
 #tools .on{background:#fff;outline:6px solid var(--yellow)}#paints .on{outline:6px solid var(--night);scale:1.1}
 #chooser{display:flex;flex-direction:column;gap:14px;height:100%}#motifs{flex:1}
@@ -90,4 +90,4 @@ h1{font-size:clamp(40px,8vw,84px);line-height:1.05;margin:0;font-weight:800}
 .win img{width:min(70vmin,420px);max-width:100%;border-radius:16px}
 #own{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}#own div{width:120px;display:grid;gap:6px}#own img{width:120px;height:90px;object-fit:cover;border-radius:12px}#own button{background:#e9e7f6;border-radius:10px;min-height:40px}
 .add{display:inline-block;background:var(--night);color:#fff;border-radius:99px;padding:11px 22px;margin:4px 0 12px;cursor:pointer;position:relative}.add input{position:absolute;inset:0;opacity:0;width:100%}
-@media(orientation:portrait){#studio{grid-template-columns:1fr;grid-template-rows:auto auto auto;align-content:center}#tools,#paints{padding:0}#paint:has(#studio:not([hidden])){padding-top:80px}#puzzle:has(#jig:not([hidden])){padding-top:80px;padding-left:14px}.bar button{width:min(64px,13vw);height:min(64px,13vw)}}
+@media(orientation:portrait){#studio{grid-template-columns:1fr;grid-template-rows:auto auto auto;align-content:center}#tools,#paints,#stamps{padding:0}#paint:has(#studio:not([hidden])){padding-top:80px}#puzzle:has(#jig:not([hidden])){padding-top:80px;padding-left:14px}.bar button{width:min(64px,13vw);height:min(64px,13vw)}}
