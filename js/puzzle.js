@@ -35,7 +35,7 @@ async function start(m, n, saved) {
   pic.getContext('2d').drawImage(img, (img.width - w) / 2, (img.height - w / ar) / 2, w, w / ar, 0, 0, pic.width, pic.height);
   const order = saved?.order || Array.from({ length: n }, (_, i) => i);
   if (!saved) for (let i = n - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [order[i], order[j]] = [order[j], order[i]]; }
-  cur = { id: m.id, n, pic, ar, cols: tall ? b : a, rows: tall ? a : b, order, done: saved?.done || [] };
+  cur = { id: m.id, n, pic, ar, cols: tall ? b : a, rows: tall ? a : b, order, done: saved?.done || [], miss: 0, tip: null };
   $('chooser').hidden = true; $('jig').hidden = false; layout(); keep();
 }
 const keep = () => cur.done.length < cur.n ? store.set('pz', { id: cur.id, n: cur.n, order: cur.order, done: cur.done }) : store.del('pz');
@@ -64,7 +64,11 @@ function layout() {
   const bx = land ? 0 : (A.width - bw) / 2, by = land ? (A.height - bh) / 2 : 0;
   Object.assign(cur, { w, h, t, bx, by, el: [] });
   const board = document.createElement('div'); board.id = 'board'; board.style.cssText = `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px`;
-  if (cfg().ghost) { const g = canvas(bw, bh); g.getContext('2d').drawImage(pic, 0, 0, g.width, g.height); g.style.opacity = .25; board.append(g); }
+  if (cfg().ghost === 'lines') {
+    const g = canvas(bw * dpr, bh * dpr), x = g.getContext('2d'); x.scale(dpr, dpr); x.lineWidth = 2; x.strokeStyle = '#a7a2c4';
+    for (let i = 0; i < n; i++) { x.save(); x.translate(i % cols * w - t, (i / cols | 0) * h - t); outline(x, i % cols, i / cols | 0, w, h, t); x.stroke(); x.restore(); }
+    board.append(g);
+  } else if (cfg().ghost === 'pic') { const g = canvas(bw, bh); g.getContext('2d').drawImage(pic, 0, 0, g.width, g.height); g.style.opacity = .25; board.append(g); }
   box.replaceChildren(board);
   const T = land ? { x: bw + gap, y: 62, w: A.width - bw - gap, h: A.height - 62 } : { x: 0, y: bh + gap, w: A.width, h: A.height - bh - gap };
   const pw = w + 2 * t, ph = h + 2 * t; let best = { s: 0 };
@@ -78,22 +82,39 @@ function layout() {
     const o = { el, x: bx + c * w - t, y: by + r * h - t, s: best.s, hx: T.x + (slot % best.k + .5) * T.w / best.k - pw / 2, hy: T.y + ((slot / best.k | 0) + .5) * T.h / best.q - ph / 2 };
     cur.el[i] = o; if (done.includes(i)) { place(o, o.x, o.y, 1); el.classList.add('fix'); board.after(el); } else { place(o, o.hx, o.hy, o.s); box.append(el); }
   });
+  if (cur.tip !== null) glow(cur.tip);
+}
+// Hilfe: Der richtige Platz leuchtet, bis das Teil liegt oder ein anderes dran ist.
+function unglow() { document.querySelectorAll('#jig .spot').forEach(e => e.remove()); cur.el.forEach(o => o.el.classList.remove('ask')); cur.tip = null; }
+function glow(i) {
+  unglow(); if (!cfg().pzhelp) return;
+  const { w, h, t, cols } = cur, o = cur.el[i], g = canvas((w + 2 * t) * 2, (h + 2 * t) * 2), x = g.getContext('2d');
+  x.scale(2, 2); outline(x, i % cols, i / cols | 0, w, h, t); x.fillStyle = '#ffd21ecc'; x.fill(); x.lineWidth = 4; x.strokeStyle = '#e07a00'; x.stroke();
+  g.className = 'spot'; g.style.cssText = `left:${o.x}px;top:${o.y}px;width:${w + 2 * t}px;height:${h + 2 * t}px`;
+  cur.tip = i; o.help = true; o.el.classList.add('ask'); $('jig').append(g);
 }
 function place(o, x, y, s) { o.cx = x; o.cy = y; o.el.style.transform = `translate(${x}px,${y}px) scale(${s})`; }
 $('jig').onpointerdown = e => {
   if (drag || !cur) return; let el = e.target.closest('.bit:not(.fix)');
   if (!el) return; e.preventDefault(); const o = cur.el[+el.dataset.i], A = $('jig').getBoundingClientRect();
   try { $('jig').setPointerCapture(e.pointerId); } catch {}
-  drag = { o, id: e.pointerId, A }; el.classList.add('up'); $('jig').append(el); tone(360); move(e);
+  drag = { o, id: e.pointerId, A }; const i = +el.dataset.i; if (o.help) glow(i); else unglow(); el.classList.add('up'); $('jig').append(el); tone(360); move(e);
 };
 function move(e) { const { o, A } = drag; place(o, e.clientX - A.left - (cur.w / 2 + cur.t), e.clientY - A.top - (cur.h / 2 + cur.t) - 14, 1); }
 $('jig').onpointermove = e => { if (drag?.id === e.pointerId) move(e); };
 $('jig').onpointerup = $('jig').onpointercancel = e => {
   if (drag?.id !== e.pointerId) return; const { o } = drag, i = +o.el.dataset.i; drag = null; o.el.classList.remove('up');
   if (e.type === 'pointerup' && Math.hypot(o.cx - o.x, o.cy - o.y) < Math.min(cur.w, cur.h) * .5) {
-    place(o, o.x, o.y, 1); o.el.classList.add('fix'); $('board').after(o.el); cur.done.push(i); tone(587, 784); keep();
+    place(o, o.x, o.y, 1); o.el.classList.add('fix'); $('board').after(o.el); cur.done.push(i); cur.miss = 0; unglow(); tone(587, 784); keep();
     if (cur.done.length === cur.n) { const c = cur; setTimeout(() => { if (cur !== c) return; speak('Geschafft! Super!'); const u = c.pic.toDataURL('image/jpeg', .8); win(`<img src="${u}" alt="">`, 'Geschafft!', true, choose, 'Noch ein Puzzle'); }, 700); }
-  } else place(o, o.hx, o.hy, o.s);
+  } else {
+    // Nur ein Ablegen auf dem Brett zählt als Versuch, Zurücklegen nicht.
+    const mx = o.cx + cur.w / 2 + cur.t - cur.bx, my = o.cy + cur.h / 2 + cur.t - cur.by;
+    if (e.type === 'pointerup' && mx > 0 && my > 0 && mx < cur.w * cur.cols && my < cur.h * cur.rows && ++cur.miss >= 3) {
+      cur.miss = 0; if (cfg().pzhelp && cur.tip !== i) { glow(i); tone(523, 659); speak('Schau mal, da leuchtet es!'); }
+    }
+    place(o, o.hx, o.hy, o.s);
+  }
 };
 
 // ---------- Eigene Bilder (im Elternbereich) ----------

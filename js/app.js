@@ -6,8 +6,9 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch {} }
 };
 const BOTS = [{ n: 'Der Bär', a: 'bear' }, { n: 'Der Hase', a: 'rabbit' }, { n: 'Der Fuchs', a: 'fox' }];
-const DEFAULTS = { ...E.ORIGINAL, hint: 'soon', sound: true, voice: true, ghost: true, inside: true, name: '' };
+const DEFAULTS = { ...E.ORIGINAL, hint: 'soon', sound: true, voice: true, ghost: 'pic', pzhelp: true, inside: true, name: '' };
 let cfg = { ...DEFAULTS, ...store.get('cfg', {}) };
+if (typeof cfg.ghost === 'boolean') cfg.ghost = cfg.ghost ? 'pic' : 'off'; // frühere Fassung kannte nur an/aus
 let s = null, gen = 0, busy = false, hintTimer, unoDone = null, msg = '';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -249,7 +250,8 @@ function settings() {
   <h3>Malen</h3>${tog(['inside', 'Nicht über den Rand malen', 'Der Stift färbt nur die Fläche, in der er ansetzt'])}
   <h3>Puzzlebilder</h3><p class="note">Eigene Bilder bleiben auf diesem Gerät und werden nirgends hochgeladen.</p><div id="own"></div>
   <label class="add">Bilder hinzufügen<input type="file" id="o-file" accept="image/*" multiple></label>
-  ${tog(['ghost', 'Vorlage zeigen', 'Das fertige Bild scheint blass durch'])}
+  ${row('Puzzle-Vorlage', seg('ghost', [['pic', 'blasses Bild'], ['lines', 'Umrisse'], ['off', 'leer']]))}
+  ${tog(['pzhelp', 'Puzzle-Hilfe', 'Nach drei Fehlversuchen leuchtet der richtige Platz'])}
   <h3>Hilfe und Ton</h3>${row('Passende Karten leuchten', seg('hint', [['now', 'sofort'], ['soon', 'nach 6 s'], ['off', 'nie']]))}
   ${tog(['voice', 'Ansagen vorlesen'])}${tog(['sound', 'Töne'])}
   <label class="line"><span>Name des Kindes<small>Bleibt nur auf diesem Gerät</small></span><input type="text" id="o-name" maxlength="20" autocomplete="off" value="${esc(cfg.name)}"></label>`;
