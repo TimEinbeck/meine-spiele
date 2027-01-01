@@ -52,7 +52,5 @@ const Art = (() => {
   const ring = `<svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 62A33 33 0 1 1 50 83M34 69 19 61 10 76"/></svg>`;
   const names = { skip: 'Aussetzen', rev: 'Richtungswechsel', d1: 'Zieh eine', d2: 'Zieh zwei', wild: 'Farbe wünschen' };
   const label = k => (k.c ? COLORNAME[k.c] + ' ' : '') + (names[k.v] ?? k.v);
-  // photo(k) liefert ein eigenes Kartenfoto oder null (siehe cards.js)
-  return { raw: A, face, photo: () => null, drawn: k => inner(k, k.v), drawnBack: back,
-    card(k) { return this.photo(k) || inner(k, k.v); }, get back() { return this.photo({ c: null, v: 'back' }) || back; }, ring, label, HEX, COLORNAME };
+  return { raw: A, face, card: k => inner(k, k.v), back, ring, label, HEX, COLORNAME };
 })();
