@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Meine Spiele</title>
+<meta name="claude:search" content="Kinderspiel auf Deutsch: ein Kartenspiel mit Tieren, bei dem man nach Farbe, Zahl oder Tier ablegt, gegen ein bis drei Tierfiguren. Große Karten vor einem Abendhimmel, Regeln einzeln einstellbar, ähnlich wie Uno Junior.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meine Spiele">
+<meta name="theme-color" content="#2b3a8c">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<svg id="sky" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#27348b"/><stop offset=".55" stop-color="#7a6bc4"/><stop offset=".85" stop-color="#ffb199"/><stop offset="1" stop-color="#ffd9a0"/></linearGradient></defs>
+<path fill="url(#g)" d="M0 0h1200v800H0z"/><circle cx="930" cy="560" r="95" fill="#ffe7ad"/>
+<g fill="#fff"><circle cx="120" cy="90" r="3"/><circle cx="310" cy="50" r="2"/><circle cx="520" cy="120" r="3"/><circle cx="760" cy="60" r="2"/><circle cx="1010" cy="110" r="3"/><circle cx="1130" cy="220" r="2"/><circle cx="220" cy="240" r="2"/></g>
+<path fill="#c9a5dd" d="M0 650q60-70 140-30 50-80 150-30 90-60 160 20 90-60 170 0 80-70 180-10 90-60 170 10 120-60 230 20v170H0z"/>
+<path fill="#f3d3e4" d="M0 715q90-70 190-15 80-70 180-5 110-60 200 10 90-70 200-10 100-60 190 10 130-60 240 0v95H0z"/>
+<path fill="#fff6f0" d="M0 765q110-60 230-10 120-50 240 5 130-60 260 0 120-50 230 5 130-50 240-5v40H0z"/></svg>
+
+<main id="home"><h1 id="title">Meine Spiele</h1><div id="cast" aria-hidden="true"></div>
+<div class="row"><button id="resume" class="big alt" hidden>Weiterspielen</button><button id="start" class="big">Spielen</button></div>
+<p id="offline" role="status"></p></main>
+
+<main id="game" hidden><div id="bots"></div>
+<div id="table"><button id="deck" aria-label="Karte ziehen"></button><div id="pile"></div><div id="dir" aria-hidden="true"></div></div>
+<div id="say" role="status"></div><div id="act"></div><div id="hand"></div></main>
+
+<button id="menu" class="hold" aria-label="Zur Startseite, gedrückt halten" hidden><svg viewBox="0 0 24 24"><path d="M3 12 12 4l9 8M6 10v10h12V10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
+<button id="gear" class="hold" aria-label="Einstellungen, gedrückt halten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+<div id="tip" hidden>Für Eltern: gedrückt halten</div>
+
+<div id="pick" class="veil" hidden><div id="colors"></div></div>
+<div id="end" class="veil" hidden><div class="panel win"><div id="winner"></div><h2 id="wintext"></h2><button id="again" class="big">Nochmal</button></div></div>
+<div id="set" class="veil" hidden><form class="panel" id="form"></form></div>
+<div id="party" aria-hidden="true"></div>
+<script src="js/engine.js"></script><script src="js/art.js"></script><script src="js/app.js"></script>
+</body></html>
