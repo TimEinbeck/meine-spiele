@@ -2,6 +2,8 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 const Q = vm.runInNewContext(['art', 'scenes', 'wimmel-bilder', 'quest-bilder'].map(f => fs.readFileSync(`${__dirname}/js/${f}.js`, 'utf8')).join('\n') + ';QuestData');
 const has = k => assert.ok(Q.T[k]?.[1], 'Bild fehlt: ' + k);
 
+const x0 = (type, lv) => type === 'truth' && lv < 3; // leicht und mittel ohne Sätze
+
 test('alle Bilder der Aufgaben gibt es', () => {
   for (const m of Q.MATCH) { [m.a, m.b, ...m.far, ...m.near].forEach(has); assert.ok(m.far.length >= 3 && m.near.length >= 3, m.id); assert.ok(![...m.far, ...m.near].includes(m.b), m.id); assert.ok(m.yes && m.q.endsWith('?'), m.id); }
   for (const o of Q.ODD) { [...o.all, ...o.odd].forEach(has); assert.ok(o.all.length >= 4); assert.ok(!o.odd.some(k => o.all.includes(k)), o.why); }
@@ -15,7 +17,8 @@ test('jede Station hat fünf lösbare, verschiedene Aufgaben', () => {
   for (const type of ['match', 'truth', 'odd', 'mix']) for (const lv of [1, 2, 3]) for (let i = 0; i < 200; i++) {
     const t = Q.tasks(type, lv); assert.equal(t.length, 5); assert.equal(new Set(t.map(x => x.q + x.right + x.items)).size, 5);
     for (const x of t) { assert.equal(x.items.filter(k => k === x.right).length, 1); assert.equal(new Set(x.items).size, x.items.length); if (x.type === 'match') assert.equal(x.items.length, lv + 1); if (x.type === 'odd') assert.equal(x.items.length, lv + 2); }
-    if (type === 'truth') { const y = t.filter(x => x.ok).length; assert.ok(y >= 1 && y <= 4); }
+    if (x0(type, lv)) for (const x of t) { assert.equal(x.type, 'silly'); assert.equal(x.items.length, lv + 1); x.items.forEach(k => assert.ok(x.pics[k] && !/undefined|NaN/.test(x.pics[k]))); }
+    if (type === 'truth' && lv === 3) { const y = t.filter(x => x.ok).length; assert.ok(y >= 1 && y <= 4); }
   }
 });
 test('Zählen: Satz und Bild passen zusammen', () => {

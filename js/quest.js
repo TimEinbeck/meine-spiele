@@ -63,7 +63,7 @@ const CROSS = '<svg viewBox="0 0 100 100"><path d="M28 28l44 44M72 28 28 72" fil
 function start(i) {
   stop(); const s = J[sv.j].st[i];
   g = { i, s, list: Q.tasks(s[0], cfg().qlevel, sv.seen), n: -1, miss: 0, busy: false, text: s[2] };
-  sv.seen = [...sv.seen, ...g.list.map(t => t.id)].slice(-80); keep();
+  sv.seen = [...sv.seen, ...g.list.flatMap(t => [t.id, ...(t.also || [])])].slice(-80); keep();
   part('play'); strip(); ask(s[2]);
   $('q-stage').className = 'intro'; $('q-stage').innerHTML = `<div class="q-hero">${pic(of(J[sv.j].who))}</div><button id="q-go" aria-label="Los"><svg viewBox="0 0 100 100"><path d="M32 20l48 30-48 30z" fill="#212a6b" stroke="#212a6b" stroke-width="10" stroke-linejoin="round"/></svg></button>`;
   $('q-go').onclick = () => { tone(523, 659); task(); };
@@ -78,6 +78,7 @@ function task() {
   stop(); g.n++; g.miss = 0; g.busy = false; const t = g.list[g.n], box = $('q-stage'); ask(t.q); box.className = t.type + ' n' + t.items.length;
   const b = k => `<button class="q-c" data-k="${k}" aria-label="${T[k][0]}">${pic(of(k))}</button>`;
   box.innerHTML = t.type === 'truth' ? `<svg class="q-pic" viewBox="0 0 300 200">${t.pic}</svg><div class="q-yn"><button class="q-c yes" data-k="ja" aria-label="Richtig">${CHECK}</button><button class="q-c no" data-k="nein" aria-label="Falsch">${CROSS}</button></div>`
+    : t.type === 'silly' ? `<div class="q-set">${t.items.map((k, i) => `<button class="q-c" data-k="${k}" aria-label="Bild ${i + 1}"><svg viewBox="0 0 300 200">${t.pics[k]}</svg></button>`).join('')}</div>`
     : t.type === 'match' ? `<div class="q-hero">${pic(of(t.a))}</div><div class="q-set">${t.items.map(b).join('')}</div>` : `<div class="q-set">${t.items.map(b).join('')}</div>`;
   wait();
 }
@@ -96,7 +97,7 @@ $('q-stage').onclick = e => {
   if (k === t.right) return right(t, b);
   tone(240); play(b, 'q-no'); wait(); g.miss++;
   const again = g.miss > 1 ? '' : ' Probier es noch einmal!';
-  speak(t.type === 'truth' ? `Schau genau hin. ${t.q}` : t.type === 'odd' ? `${cap(T[k][0])} gehört dazu.${again}` : `${cap(T[k][0])}? Das passt nicht.${again}`);
+  speak(t.type === 'truth' ? `Schau genau hin. ${t.q}` : t.type === 'silly' ? 'Das ist richtig so. Wo ist der Quatsch?' : t.type === 'odd' ? `${cap(T[k][0])} gehört dazu.${again}` : `${cap(T[k][0])}? Das passt nicht.${again}`);
   if (g.miss >= 2) after(900, help, 4000);
 };
 function right(t, b) {
