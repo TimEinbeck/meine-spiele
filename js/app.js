@@ -255,7 +255,7 @@ function settings() {
   <label class="add">Bilder hinzufügen<input type="file" id="o-file" accept="image/*" multiple></label>
   ${row('Puzzle-Vorlage', seg('ghost', [['pic', 'blasses Bild'], ['lines', 'Umrisse'], ['off', 'leer']]))}
   ${tog(['pzhelp', 'Puzzle-Hilfe', 'Nach drei Fehlversuchen leuchtet der richtige Platz'])}
-  <h3>Wimmelbild</h3>${tog(['wihelp', 'Such-Hilfe', 'Nach drei Fehlversuchen oder 30 Sekunden leuchtet das Gesuchte'])}
+  <h3>Wimmelbild</h3>${tog(['wihelp', 'Such-Hilfe', 'Nach drei Fehlversuchen oder 30 Sekunden leuchtet das Gesuchte'])}${Wimmelbilder.credits()}
   <h3>Rätselreise</h3>${row('Rätsel', seg('qlevel', [[1, 'leicht'], [2, 'mittel'], [3, 'schwer']]))}<div id="quest-set"></div>
   <h3>Unsere Reise</h3><div id="trip-set"></div>
   <h3>Hilfe und Ton</h3>${row('Passende Karten leuchten', seg('hint', [['now', 'sofort'], ['soon', 'nach 6 s'], ['off', 'nie']]))}
