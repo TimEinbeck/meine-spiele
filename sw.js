@@ -1,5 +1,5 @@
 // Legt die ganze App auf dem Gerät ab. Bei jeder Änderung VERSION erhöhen.
-const VERSION = 'spiele-v13';
+const VERSION = 'spiele-v14';
 const FILES = ['./', 'index.html', 'style.css', 'js/engine.js', 'js/art.js', 'js/scenes.js', 'js/app.js', 'js/cards.js', 'js/db.js', 'js/paint.js', 'js/puzzle.js', 'js/wimmel-bilder.js', 'js/wimmel.js', 'wimmel.css', 'memory.css', 'js/memory-engine.js', 'js/memory.js', 'trip.css', 'js/trip-map.js', 'js/trip-core.js', 'js/trip.js', 'quest.css', 'js/quest-bilder.js', 'js/quest.js', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

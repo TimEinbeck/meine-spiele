@@ -6,6 +6,7 @@
     uno: true,          // "Uno!" rufen, sonst 2 Strafkarten
     drawUntil: false,   // ziehen, bis eine Karte passt
     stack: false,       // Ziehkarten weitergeben
+    after: 'play',      // gezogene Karte passt: 'play' = gleich legen (Original) | 'choose' = aussuchen | 'keep' = behalten
     handSize: 5, bots: 2, skill: 'normal'
   };
   const LEVELS = {
@@ -101,11 +102,13 @@
       s.pending = 0; endTurn(s); return { cards, again: false, penalty: true };
     }
     const cards = take(s, p, 1, rng);
-    if (cards.length && canPlay(s, cards[0])) { s.drawn = cards[0].id; return { cards, again: true }; }
+    if (cards.length && canPlay(s, cards[0])) {
+      if (s.o.after === 'keep') { endTurn(s); return { cards, again: false }; }
+      s.drawn = cards[0].id; return { cards, again: true }; }
     if (cards.length && s.o.drawUntil) return { cards, again: true };
     endTurn(s); return { cards, again: false };
   }
-  function pass(s) { if (s.drawn === null) throw new Error('kein Passen'); endTurn(s); }
+  function pass(s) { if (s.drawn === null || s.o.after !== 'choose') throw new Error('kein Passen'); endTurn(s); }
   function callUno(s) { s.unoDue = null; }
   function catchUno(s, rng = Math.random) {
     const p = s.unoDue; s.unoDue = null;
