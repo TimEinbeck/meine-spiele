@@ -170,7 +170,7 @@ async function finish(my) {
   win(art, t, !bear, async () => { await loadPhotos(); begin({ mode: m, set, s: M.newGame(draw(set, n), W.length) }); });
   speak(t + (bear ? ' Nochmal?' : ' Super!'));
 }
-const quiet = () => window.speechSynthesis?.cancel();
+const quiet = () => Voice.stop();
 screens.memory = {
   open() { show('memory'); choose(); },
   back() { quiet(); g ? choose() : (run++, home()); },

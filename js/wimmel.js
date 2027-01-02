@@ -115,5 +115,5 @@ function found(o, n) {
   const mark = n.lastChild;
   later(() => { if (k !== '*') mark.remove(); g.at++; if (g.at < g.tasks.length) return ask(); speak('Super! Alles gefunden!'); win(pic(W.I[g.scene].pinguin[2]), 'Alles gefunden!', true, choose, 'Noch ein Bild'); }, 1900);
 }
-screens.wimmel = { open() { show('wimmel'); choose(); }, back() { speechSynthesis?.cancel(); g ? choose() : (stop(), home()); }, arrange, state: () => g };
+screens.wimmel = { open() { show('wimmel'); choose(); }, back() { Voice.stop(); g ? choose() : (stop(), home()); }, arrange, state: () => g };
 }

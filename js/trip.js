@@ -221,7 +221,7 @@ function finish(text, wait = 1100) { // Aufkleber gibt es erst am Ende, vorher b
   if (wait) { tone(523, 659, 784, 1047); confetti(); } if (text) speak(text);
   later(() => { el.insertAdjacentHTML('beforeend', `<button id="gdone" aria-label="Weiter">${wait ? svg(sticker(i)) : ''}<span>${CHECK}</span></button>`); $('gdone').onclick = closeGift; }, wait);
 }
-function closeGift() { const d = gift.door; gift = null; $('gift').hidden = true; $('gift').replaceChildren(); window.speechSynthesis?.cancel(); tone(660); last = boxKey = ''; if (d) openMoons(d); loop(); }
+function closeGift() { const d = gift.door; gift = null; $('gift').hidden = true; $('gift').replaceChildren(); Voice.stop(); tone(660); last = boxKey = ''; if (d) openMoons(d); loop(); }
 
 // ---------- Mond-Kalender vor der Reise ----------
 const DOTS = [['Ein Haus!', '#e5383b', [[220, 520], [220, 300], [160, 300], [400, 110], [640, 300], [580, 300], [580, 520]]], ['Ein Stern!', '#ffc21a', [[400, 70], [460, 230], [630, 235], [495, 340], [545, 510], [400, 410], [255, 510], [305, 340], [170, 235], [340, 230]]],

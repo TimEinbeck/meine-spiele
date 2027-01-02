@@ -15,12 +15,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const save = () => s && s.winner === null ? store.set('game', s) : store.del('game');
 
 // ---------- Ton und Sprache ----------
-let ac;
 function tone(...notes) {
   if (!cfg.sound) return;
   try {
-    ac ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state !== 'running') ac.resume();
+    const ac = Voice.ctx();
     notes.forEach((f, i) => {
       const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .1;
       o.type = 'triangle'; o.frequency.value = f;
@@ -29,15 +27,7 @@ function tone(...notes) {
     });
   } catch {}
 }
-function speak(t) {
-  if (!cfg.voice || !window.speechSynthesis) return;
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE';
-    const v = speechSynthesis.getVoices().find(v => v.lang.startsWith('de') && v.localService); if (v) u.voice = v;
-    speechSynthesis.speak(u);
-  } catch {}
-}
+function speak(t) { if (cfg.voice) Voice.say(t); }
 function say(t, spoken = t) { msg = t; $('say').innerHTML = t ? '<span></span>' : ''; if (t) $('say').firstChild.textContent = t; if (spoken) speak(spoken); }
 
 // ---------- Anzeige ----------
@@ -211,7 +201,7 @@ function show(name) {
 function begin(saved) { gen++; if (unoDone) unoDone(false); s = saved || E.newGame(cfg); busy = false; $('act').replaceChildren(); save(); show('game'); render(); tone(440, 550); go(); }
 function home() {
   if (s) { gen++; if (unoDone) unoDone(false); save(); s = null; clearTimeout(hintTimer); }
-  window.speechSynthesis?.cancel(); show('home');
+  Voice.stop(); show('home');
 }
 $('start').onclick = () => begin(); $('again').onclick = () => { $('end').hidden = true; onAgain(); }; $('resume').onclick = () => begin(store.get('game'));
 $('which').onclick = e => { if (e.target === $('which')) $('which').hidden = true; };

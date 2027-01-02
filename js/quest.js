@@ -20,8 +20,8 @@ tile('t-quest', `<svg viewBox="0 0 200 170" aria-hidden="true"><rect x="6" y="10
 function stop() { timers.forEach(clearTimeout); timers = []; }
 const later = (f, ms) => { const c = g; timers.push(setTimeout(() => { if (g === c) f(); }, ms)); };
 // Erst weiter, wenn zu Ende gesprochen ist (höchstens 7 Sekunden)
-function after(ms, f, max = 7000) { later(() => window.speechSynthesis?.speaking && max > 0 && cfg().voice ? after(200, f, max - 200) : f(), ms); }
-const quiet = () => window.speechSynthesis?.cancel();
+function after(ms, f, max = 7000) { later(() => Voice.speaking && max > 0 && cfg().voice ? after(200, f, max - 200) : f(), ms); }
+const quiet = () => Voice.stop();
 function part(v) { view = v; for (const k of ['map', 'play', 'album']) $('q-' + k).hidden = k !== v; }
 
 // ---------- Landkarte ----------
