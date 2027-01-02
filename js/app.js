@@ -6,7 +6,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch {} }
 };
 const BOTS = [{ n: 'Der Bär', a: 'bear' }, { n: 'Der Hase', a: 'rabbit' }, { n: 'Der Fuchs', a: 'fox' }];
-const DEFAULTS = { ...E.ORIGINAL, hint: 'soon', sound: true, voice: true, ghost: 'pic', pzhelp: true, inside: true, wihelp: true, qlevel: 2, name: '' };
+const DEFAULTS = { ...E.ORIGINAL, hint: 'soon', sound: true, voice: true, ghost: 'pic', pzhelp: true, inside: true, wihelp: true, qlevel: 2, photos: true, name: '' };
 let cfg = { ...DEFAULTS, ...store.get('cfg', {}) };
 if (typeof cfg.ghost === 'boolean') cfg.ghost = cfg.ghost ? 'pic' : 'off'; // frühere Fassung kannte nur an/aus
 let s = null, gen = 0, busy = false, hintTimer, unoDone = null, msg = '';
@@ -85,7 +85,7 @@ async function fly(from, to, html, ms = 420) {
   const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), el = document.createElement('div');
   el.className = 'card fly'; el.innerHTML = html; el.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px`;
   document.body.append(el);
-  const h = a.width * 1.4;
+  const h = el.offsetHeight;
   const an = el.animate([{ transform: 'none' }, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - h / 2}px) scale(${Math.min(1.3, b.width / a.width)})` }], { duration: ms, easing: 'ease-in-out' });
   await Promise.race([an.finished.catch(() => {}), sleep(ms + 200)]); el.remove();
 }
@@ -217,8 +217,9 @@ $('start').onclick = () => begin(); $('again').onclick = () => { $('end').hidden
 $('which').onclick = e => { if (e.target === $('which')) $('which').hidden = true; };
 $('menu').onclick = () => screens[cur].back();
 const tile = (id, pic, t, fn) => { $(id).innerHTML = pic + `<b>${t}</b>`; $(id).onclick = () => { tone(440, 550); speak(t); fn(); }; };
-tile('t-cards', `<span class="fan3">${[['red', 1], ['yellow', 3], ['blue', 7]].map(([c, v]) => `<i class="card">${Art.card({ c, v })}</i>`).join('')}</span>`, 'Karten',
+const cardTile = () => tile('t-cards', `<span class="fan3">${[['red', 1], ['yellow', 3], ['blue', 7]].map(([c, v]) => `<i class="card">${Art.card({ c, v })}</i>`).join('')}</span>`, 'Karten',
   () => store.get('game') ? $('which').hidden = false : begin());
+cardTile();
 tile('t-paint', Scenes.icons.paint, 'Malen', () => screens.paint.open());
 tile('t-puzzle', Scenes.icons.puzzle, 'Puzzeln', () => screens.puzzle.open());
 
@@ -247,6 +248,7 @@ function settings() {
   <h3>Spiel</h3>${row('Mitspieler', seg('bots', [[1, '1'], [2, '2'], [3, '3']]))}${row('Karten am Anfang', seg('handSize', [[3, '3'], [4, '4'], [5, '5'], [6, '6'], [7, '7']]))}
   ${row('Mitspieler spielen', seg('skill', [['kind', 'nett'], ['normal', 'normal'], ['clever', 'schlau']]))}
   <p class="note">Regeln und Mitspieler gelten ab dem nächsten neuen Spiel. „nett“, „normal“ oder „schlau“ gilt auch für den Bären beim Memory.</p>
+  <h3>Eigene Karten</h3><div id="mycards"></div>${tog(['photos', 'Kartenfotos benutzen', 'Aus: gezeichnete Karten'])}
   <h3>Malen</h3>${tog(['inside', 'Nicht über den Rand malen', 'Der Stift färbt nur die Fläche, in der er ansetzt'])}
   <h3>Eigene Bilder</h3><p class="note">Für Puzzles und Memory. Die Bilder bleiben auf diesem Gerät und werden nirgends hochgeladen.</p><div id="own"></div>
   <label class="add">Bilder hinzufügen<input type="file" id="o-file" accept="image/*" multiple></label>
@@ -258,7 +260,7 @@ function settings() {
   <h3>Hilfe und Ton</h3>${row('Passende Karten leuchten', seg('hint', [['now', 'sofort'], ['soon', 'nach 6 s'], ['off', 'nie']]))}
   ${tog(['voice', 'Ansagen vorlesen'])}${tog(['sound', 'Töne'])}
   <label class="line"><span>Name des Kindes<small>Bleibt nur auf diesem Gerät</small></span><input type="text" id="o-name" maxlength="20" autocomplete="off" value="${esc(cfg.name)}"></label>`;
-  $('set').hidden = false; $('form').scrollTop = y; screens.puzzle.manage($('own')); screens.trip.manage($('trip-set')); screens.quest.manage($('quest-set'));
+  $('set').hidden = false; $('form').scrollTop = y; screens.puzzle.manage($('own')); screens.cards.manage($('mycards')); screens.trip.manage($('trip-set')); screens.quest.manage($('quest-set'));
 }
 $('form').onsubmit = e => e.preventDefault();
 $('form').oninput = e => { if (e.target.id === 'o-name') { cfg.name = e.target.value.trim(); store.set('cfg', cfg); title(); } };
@@ -268,7 +270,7 @@ $('form').onchange = e => {
   if (t.dataset.k) cfg[t.dataset.k] = t.checked;
   else if (t.name === 'level') Object.assign(cfg, E.LEVELS[t.value]);
   else cfg[t.name] = isNaN(t.value) ? t.value : +t.value;
-  store.set('cfg', cfg); settings();
+  store.set('cfg', cfg); if (t.dataset.k === 'photos') screens.cards.sync(); settings();
 };
 $('form').onclick = e => { if (e.target.id === 'close') { $('set').hidden = true; if (s) renderHand(); else screens[cur]?.refresh?.(); } };
 function title() { const n = cfg.name; $('title').textContent = n ? (/[sßxz]$/i.test(n) ? n + '’' : n + 's') + ' Spiele' : 'Meine Spiele'; }
@@ -276,7 +278,7 @@ function title() { const n = cfg.name; $('title').textContent = n ? (/[sßxz]$/i
 // ---------- Start ----------
 title(); show('home'); addEventListener('resize', () => s ? render() : screens[cur]?.refresh?.());
 document.addEventListener('gesturestart', e => e.preventDefault());
-window.App = { $, store, cfg: () => cfg, tone, speak, confetti, hold, show, home, win, screens, tile };
+window.App = { redraw: () => { cardTile(); if (s) render(); }, $, store, cfg: () => cfg, tone, speak, confetti, hold, show, home, win, screens, tile };
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   if (navigator.serviceWorker.controller) { // neue Fassung geladen: auf der Startseite gleich übernehmen
     let once; navigator.serviceWorker.oncontrollerchange = () => { if (!once && cur === 'home' && $('set').hidden) { once = true; location.reload(); } };
