@@ -22,15 +22,18 @@ test('Farbwahl setzt Farbe',()=>{const s=mk([[C(90,null,'wild'),...f(1)],f(2)],C
 test('Uno vergessen: 2 Strafkarten',()=>{const s=mk([[C(90,'red',5),C(91,'blue',1)],f(2)],C(1,'red',3));
   E.play(s,90);A.equal(s.unoDue,0);E.catchUno(s);A.equal(s.hands[0].length,3);});
 test('Ziehen: eine Karte, passende darf gelegt werden',()=>{
-  let s=mk([[C(90,'green',1)],f(2)],C(1,'blue',3));A.ok(E.draw(s).again);A.equal(s.turn,0);E.pass(s);A.equal(s.turn,1);
+  let s=mk([[C(90,'green',1)],f(2)],C(1,'blue',3),{after:'choose'});A.ok(E.draw(s).again);A.equal(s.turn,0);E.pass(s);A.equal(s.turn,1);
   s=mk([[C(90,'green',1)],f(2)],C(1,'red',3));A.ok(!E.draw(s).again);A.equal(s.turn,1);});
+test('Gezogene Karte passt: gleich legen oder behalten',()=>{
+  let s=mk([[C(90,'green',1)],f(2)],C(1,'blue',3));A.ok(E.draw(s).again);A.equal(E.playable(s,0).length,1);A.throws(()=>E.pass(s));E.play(s,s.drawn);A.equal(s.hands[0].length,1);A.equal(s.turn,1);
+  s=mk([[C(90,'green',1)],f(2)],C(1,'blue',3),{after:'keep'});A.ok(!E.draw(s).again);A.equal(s.hands[0].length,2);A.equal(s.drawn,null);A.equal(s.turn,1);});
 test('Ziehkarten weitergeben',()=>{
   const s=mk([[C(90,'red','d2'),...f(1)],[C(92,'blue','d1'),...f(2)],f(3)],C(1,'red',3),{stack:true});
   E.play(s,90);A.equal(s.turn,1);A.equal(E.playable(s,1).length,1);E.play(s,92);
   A.equal(E.playable(s,2).length,0);E.draw(s);A.equal(s.hands[2].length,6);A.equal(s.turn,0);});
 test('Viele Partien: keine Karte geht verloren, jede Partie endet',()=>{
-  let seed=1;for(const l in E.LEVELS)for(const bots of [1,2,3])for(const handSize of [3,5,7])for(const skill of ['kind','normal','clever'])for(let k=0;k<15;k++){
-    const r=rngOf(seed++),s=E.newGame({...E.LEVELS[l],bots,handSize,skill},r),N=E.buildDeck(s.o).length;let t=0;
+  let seed=1;for(const l in E.LEVELS)for(const bots of [1,2,3])for(const handSize of [3,5,7])for(const skill of ['kind','normal','clever'])for(const after of ['play','choose','keep'])for(let k=0;k<5;k++){
+    const r=rngOf(seed++),s=E.newGame({...E.LEVELS[l],bots,handSize,skill,after},r),N=E.buildDeck(s.o).length;let t=0;
     while(s.winner===null){A.ok(++t<5000,'endlos '+l);
       if(s.unoDue!==null)r()<.3?E.catchUno(s,r):E.callUno(s);
       const m=E.botChoose(s,r);m?E.play(s,m.id,m.color,r):s.drawn!==null?E.pass(s):E.draw(s,r);

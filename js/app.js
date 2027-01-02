@@ -125,7 +125,7 @@ async function run(g) {
       busy = false; render(); buttons();
       const stuck = !E.playable(s, 0).length;
       if (s.pending) say(stuck ? `Du musst ${s.pending} ziehen!` : 'Leg eine Plus-Karte oder zieh!');
-      else if (s.drawn !== null) say('Die passt!'); else if (stuck) say('Zieh eine Karte!'); else say('Du bist dran!');
+      else if (s.drawn !== null) say(s.o.after === 'choose' ? 'Die passt! Legen oder behalten?' : 'Die passt! Leg sie hin!'); else if (stuck) say('Zieh eine Karte!'); else say('Du bist dran!');
       return;
     }
     const p = s.turn; say(''); render(); await sleep(1100); if (g !== gen) return;
@@ -140,7 +140,7 @@ async function run(g) {
 const go = () => run(++gen);
 function buttons() {
   $('act').replaceChildren();
-  if (s.turn === 0 && s.drawn !== null) {
+  if (s.turn === 0 && s.drawn !== null && s.o.after === 'choose') {
     const b = document.createElement('button'); b.className = 'big'; b.id = 'keep'; b.textContent = 'Behalten';
     b.onclick = () => { if (!myTurn()) return; E.pass(s); save(); $('act').replaceChildren(); go(); }; $('act').append(b);
   }
@@ -235,6 +235,7 @@ function settings() {
   $('form').innerHTML = `<div class="head"><h2>Einstellungen</h2><button type="button" id="close">Fertig</button></div>
   <h3>Regeln</h3>${seg('level', [['easy', 'Leicht'], ['medium', 'Mittel'], ['full', 'Original'], ['hard', 'Schwer']], level, 'wide')}
   ${TOG.map(tog).join('')}<h3>Zusatzregeln</h3>${HARD.map(tog).join('')}
+  ${row('Gezogene Karte passt', seg('after', [['play', 'gleich legen'], ['choose', 'aussuchen'], ['keep', 'behalten']]))}
   <h3>Spiel</h3>${row('Mitspieler', seg('bots', [[1, '1'], [2, '2'], [3, '3']]))}${row('Karten am Anfang', seg('handSize', [[3, '3'], [4, '4'], [5, '5'], [6, '6'], [7, '7']]))}
   ${row('Mitspieler spielen', seg('skill', [['kind', 'nett'], ['normal', 'normal'], ['clever', 'schlau']]))}
   <p class="note">Regeln und Mitspieler gelten ab dem nächsten neuen Spiel. „nett“, „normal“ oder „schlau“ gilt auch für den Bären beim Memory.</p>

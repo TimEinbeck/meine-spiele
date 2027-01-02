@@ -118,7 +118,16 @@ function begin(x) {
 }
 function who() {
   const { s } = g;
-  $('m-who').className = s.players > 2 ? 'many' : ''; $('m-who').innerHTML = WHO[g.mode].map(([a], i) => `<div class="mp ${s.turn === i && s.players > 1 ? 'on' : ''}">${g.mode === 'bear' && i ? pad(Art.face(a)) : Art.face(a)}<b>${s.won[i].length}</b></div>`).join('');
+  $('m-play').dataset.p = s.players;
+  $('m-who').innerHTML = WHO[g.mode].map(([a], i) => { // je Paar eine Lage, obenauf das zuletzt gefundene Bild
+    const w = s.won[i], last = w[w.length - 1];
+    return `<div class="mp ${s.turn === i && s.players > 1 ? 'on' : ''}"><div class="st"><div class="top">${last ? pic(last) : ''}</div>${'<i></i>'.repeat(w.length)}</div><div class="f">${g.mode === 'bear' && i ? pad(Art.face(a)) : Art.face(a)}<b>${w.length}</b></div></div>`;
+  }).join('');
+  stacks();
+}
+function stacks() { // alle Lagen gleich dick, damit man die Stapel vergleichen kann; dünner erst, wenn der höchste nicht mehr passt
+  const st = $('m-who').querySelector('.st'), room = st.clientHeight - st.clientWidth - 6, most = Math.max(1, ...g.s.won.map(w => w.length));
+  $('m-who').style.setProperty('--lh', Math.max(1.5, Math.min(14, room / most)) + 'px');
 }
 function layout() { // so viele Spalten, dass die Karten am größten werden; volle Reihen gehen vor
   const A = $('m-board').getBoundingClientRect(), n = g.s.cards.length, gap = n > 40 ? 8 : 12; let best = { q: 0, v: 0 };
@@ -151,7 +160,7 @@ async function settle(my) {
   const r = M.settle(s, cfg().skill); save();
   if (!r.pair) { two.forEach(i => face(i, false)); tone(260); who(); next(my); return; }
   tone(587, 784, 988); speak('Ein Paar!'); two.forEach(i => el(i).classList.add('yes')); await sleep(700); if (my !== run) return;
-  await Promise.all(two.map(i => take(el(i), $('m-who').children[r.by]))); if (my !== run) return;
+  await Promise.all(two.map(i => take(el(i), $('m-who').children[r.by].querySelector('.top')))); if (my !== run) return;
   two.forEach(i => { const b = el(i); b.className = 'mc gone'; b.disabled = true; b.setAttribute('aria-label', 'Leerer Platz'); });
   who(); if (M.over(s)) return finish(my);
   if (g.mode === 'bear' && s.turn === 1) bear(my); else busy = false; // Paar gefunden: nochmal
@@ -159,11 +168,11 @@ async function settle(my) {
 async function take(from, to) {
   if (calm || document.hidden) return;
   const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-  const an = from.animate([{ transform: 'none' }, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(.2)` }], { duration: 500, easing: 'ease-in', fill: 'forwards' });
+  const an = from.animate([{ transform: 'none' }, { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width})` }], { duration: 500, easing: 'ease-in', fill: 'forwards' });
   await Promise.race([an.finished.catch(() => {}), sleep(700)]); from.classList.add('gone'); an.cancel();
 }
 async function finish(my) {
-  await sleep(400); if (my !== run) return;
+  await sleep(1500); if (my !== run) return; // Zeit, die fertigen Stapel zu vergleichen
   const { s, set } = g, W = WHO[g.mode], best = M.leaders(s), tie = s.players > 1 && best.length > 1, bear = g.mode === 'bear' && !tie && best[0] === 1;
   const t = s.players === 1 ? 'Alle gefunden!' : tie ? `Gleich viele! ${best.length > 2 ? 'Alle' : 'Beide'} gewinnen!` : best[0] || g.mode !== 'bear' ? W[best[0]][1] + ' hat gewonnen!' : 'Du hast gewonnen!';
   const m = g.mode, n = s.cards.length / 2, art = tie ? `<div class="both">${best.map(i => Art.face(W[i][0])).join('')}</div>` : Art.face(W[best[0]][0]);
@@ -174,7 +183,7 @@ const quiet = () => Voice.stop();
 screens.memory = {
   open() { show('memory'); choose(); },
   back() { quiet(); g ? choose() : (run++, home()); },
-  refresh() { g ? layout() : choose(); }
+  refresh() { if (g) { layout(); stacks(); } else choose(); }
 };
 tile('t-memory', ICON, 'Memory', () => screens.memory.open());
 }

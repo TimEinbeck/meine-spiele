@@ -1,5 +1,5 @@
 // Legt die ganze App auf dem Gerät ab. Bei jeder Änderung VERSION erhöhen.
-const VERSION = 'spiele-v13';
+const VERSION = 'spiele-v15';
 // Die Stimme liegt extra, damit sie nicht bei jeder Änderung neu geladen wird. Nur bei neuen Aufnahmen erhöhen.
 const VOICE = 'stimme-v1', VFILES = ['stimme/stimme.json', 'stimme/stimme.bin'];
 const FILES = ['./', 'index.html', 'style.css', 'js/voice.js', 'js/engine.js', 'js/art.js', 'js/scenes.js', 'js/app.js', 'js/cards.js', 'js/db.js', 'js/paint.js', 'js/puzzle.js', 'js/wimmel-bilder.js', 'js/wimmel.js', 'wimmel.css', 'memory.css', 'js/memory-engine.js', 'js/memory.js', 'trip.css', 'js/trip-map.js', 'js/trip-core.js', 'js/trip.js', 'quest.css', 'js/quest-bilder.js', 'js/quest.js', 'manifest.json', 'icon-180.png', 'icon-512.png'];

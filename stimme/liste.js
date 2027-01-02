@@ -1,6 +1,6 @@
 // Alle Sätze, die die App sprechen kann: `node stimme/liste.js` gibt sie als JSON aus (Satz -> Aussprache).
 // Neue Ansagen hier ergänzen und aufnehmen, sonst spricht an der Stelle die Gerätestimme.
-const fs = require('fs'), vm = require('vm'), path = require('path'), R = path.join(__dirname, '..');
+const fs = require('fs'), vm = require('vm'), path = require('path'), R = process.argv[2] || path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(R, f), 'utf8'), c = vm.createContext({});
 for (const f of ['art', 'scenes', 'wimmel-bilder', 'quest-bilder']) vm.runInContext(read(`js/${f}.js`), c);
 const { Art, Scenes, W, Q } = vm.runInContext('({ Art, Scenes, W: Wimmelbilder, Q: QuestData })', c);
@@ -14,7 +14,7 @@ const WORD = ['', 'Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs'];
 
 // Startseite, Karten
 add('Karten', 'Malen', 'Puzzeln', 'Memory', 'Suchen', 'Reise', 'Rätsel');
-add('Andersherum!', 'Uno!', 'Erwischt! Du hast Uno vergessen.', 'Leg eine Plus-Karte oder zieh!', 'Die passt!', 'Zieh eine Karte!', 'Du bist dran!', 'Du hast eine passende Karte!', 'Welche Farbe?', 'Du hast gewonnen!', 'Nochmal?', 'Super!', 'Du setzt aus!', 'Du ziehst eine Karte!');
+add('Andersherum!', 'Uno!', 'Erwischt! Du hast Uno vergessen.', 'Leg eine Plus-Karte oder zieh!', 'Die passt! Legen oder behalten? Leg sie hin!', 'Zieh eine Karte!', 'Du bist dran!', 'Du hast eine passende Karte!', 'Welche Farbe?', 'Du hast gewonnen!', 'Nochmal?', 'Super!', 'Du setzt aus!', 'Du ziehst eine Karte!');
 add(Object.values(Art.COLORNAME), upto(2, 12).flatMap(n => [`Du ziehst ${n} Karten!`, `Du musst ${n} ziehen!`]));
 for (const b of ['Der Bär', 'Der Hase', 'Der Fuchs']) add(`${b} zieht eine Karte!`, `${b} setzt aus!`, `${b} hat Uno vergessen!`, `${b} hat gewonnen!`, upto(2, 12).map(n => `${b} zieht ${n} Karten!`));
 // Malen, Puzzle
@@ -41,6 +41,8 @@ add(['eins', 'zwei', 'drei', 'vier', 'fünf'].flatMap(w => [`Weiter geht es mit 
 for (const m of Q.MATCH) { add(m.q, m.yes); for (const k of [...m.far, ...m.near]) add(`${cap(Q.T[k][0])}?`); }
 for (const o of Q.ODD) { add(`Die anderen ${o.why}.`); o.odd.forEach(k => add(`Genau, ${Q.T[k][0]}!`)); o.all.forEach(k => add(`${cap(Q.T[k][0])} gehört dazu.`)); }
 for (const t of Q.TRUTH) add(t.q, t.yes);
+add('Das ist richtig so.', 'Wo ist der Quatsch?');
+for (let i = 0; i < 300; i++) for (const n of [1, 2, 3]) for (const t of Q.tasks('truth', n)) add(t.q, t.yes);
 for (const k of ['ente', 'frosch', 'apfel', 'erdbeere', 'krebs', 'katze', 'ball', 'biene']) for (const n of upto(2, 6)) for (const s of [n - 1, n, n + 1]) if (s > 1 && s < 7) { const q = Q.count(k, n, s); add(q.q, q.yes); }
 for (const j of Object.values(Q.J)) { add(j.hi, j.bye); for (const s of j.st) { add(s[2], s[3], `${cap(Q.T[s[1]][0])}!`); } }
 
