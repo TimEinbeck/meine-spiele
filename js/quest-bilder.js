@@ -70,6 +70,7 @@ const QuestData = (() => {
   Object.entries({ auto: 'das Auto', rakete: 'die Rakete', blume: 'die Blume', herz: 'das Herz', sonne: 'die Sonne' }).forEach(([k, n]) => T[k] = [n, Scenes.S[k][1]]);
   T.rakete[1] = `<g stroke="#aab0d0" stroke-width="6">${T.rakete[1]}</g>`; // heller Rumpf braucht einen Rand
   for (const s in W.I) for (const k in W.I[s]) if (!T[k] && k !== 'pinguin') T[k] = [W.I[s][k][0], W.I[s][k][2]];
+  T.elefant = ['der Elefant', beast('elephant', '#8498c2', '#c3d1ea')]; // dunklerer Körper, sonst sieht der Rüssel wie ein Hals aus
   T.pinguin = ['der Pinguin', beast('penguin', '#2e3a66', '#fff')];
 
   // ---------- Was passt zusammen? ----------
@@ -193,6 +194,33 @@ const QuestData = (() => {
     [3, 1, 'Der Bus ist größer als das Auto.', 'Ja, da passen viele Leute hinein!', two('bus', 1.6, 'auto', .9)],
     [3, 0, 'Der Apfel wächst unter der Erde.', 'Der Apfel wächst am Baum!', one('apfel')],
   ].map(([lv, ok, q, yes, pic], i) => ({ id: 't' + i, lv, ok: !!ok, q, yes, pic }));
+  // Quatsch-Bilder für leicht und mittel: nur schauen, kein Satz zum Verstehen. Auflösung | Bild
+  const dye = (k, a, b) => T[k][1].split(a).join(b);
+  const SILLY = [
+    ['Der Fisch wohnt doch im Wasser!', on('baum', 'fisch', 100, 22, 1)],
+    ['Kühe können doch nicht fliegen!', on('himmel', 'kuh', 85, 25, 1.3)],
+    ['Der Hase frisst doch keinen Schuh!', eats('hase', 'schuh')],
+    ['Der Hund frisst doch keinen Hammer!', eats('hund', 'hammer')],
+    ['Ein Auto schläft doch nicht im Bett!', on('bett', 'auto', 82, 30, 1.25, blanket)],
+    ['Der Elefant passt doch nicht ins Nest!', BG.baum + G(T.elefant[1], 97, 2, 1.06) + G(T.nest[1], 80, 60, 1.4)],
+    ['Der Wal wohnt doch im Meer!', on('wiese', 'wal', 80, 48, 1.4)],
+    ['Ein Krokodil fährt doch nicht Auto!', BG.wiese + G(T.krokodil[1], 84, -4, 1.3) + G(T.auto[1], 72, 50, 1.5)],
+    ['Der Bus kann doch nicht fliegen!', on('himmel', 'bus', 80, 30, 1.4)],
+    ['Die Katze wohnt doch nicht im Meer!', on('wasser', 'katze', 90, 45, 1.25)],
+    ['Der Affe isst doch keine Seife!', eats('affe', 'seife')],
+    ['Die Maus frisst doch keine Socke!', eats('maus', 'socke')],
+    ['Bananen sind doch nicht blau!', BG.weiss + G(dye('banane', '#ffd21f', '#2f86e8').split('#e0a400').join('#155fb5'), 78, 26, 1.45)],
+    ['Der Bagger fährt doch nicht im Meer!', on('wasser', 'bagger', 85, 45, 1.3)],
+    ['Der Löwe kann doch nicht fliegen!', on('himmel', 'loewe', 88, 28, 1.25)],
+  ].map(([yes, pic], i) => ({ id: 's' + i, yes: 'Quatsch! ' + yes, pic }));
+  const SANE = [on('wasser', 'fisch'), on('himmel', 'moewe', 85, 35, 1.3), eats('hase', 'moehre'), eats('affe', 'banane'), on('bett', 'teddy', 82, 34, 1.15, blanket), on('baum', 'papagei', 104, 24, 1), on('wasser', 'delfin', 85, 42, 1.3),
+    eats('maus', 'kaese'), on('schnee', 'pinguin', 92, 50, 1.25), eats('hund', 'knochen'), on('wiese', 'kuh', 85, 46, 1.3), on('himmel', 'ballon', 90, 30, 1.3), on('himmel', 'flugzeug', 75, 30, 1.5), on('wasser', 'wal', 80, 42, 1.3), on('nacht', 'rakete', 88, 22, 1.25), one('banane'), on('wiese', 'loewe', 88, 50, 1.25)]
+    .map((pic, i) => ({ id: 'r' + i, pic }));
+  function silly(n, level, seen, rnd) {
+    const ok = fresh(rnd, SANE, n * level, seen);
+    return fresh(rnd, SILLY, n, seen).map((s, i) => { const all = [s, ...ok.slice(i * level, (i + 1) * level)];
+      return { id: s.id, also: all.slice(1).map(x => x.id), type: 'silly', q: 'Wo ist der Quatsch?', yes: s.yes, right: s.id, items: mix(rnd, all.map(x => x.id)), pics: Object.fromEntries(all.map(x => [x.id, x.pic])) }; });
+  }
   const NUM = ['', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs'];
   const MANY = { ente: 'Enten', frosch: 'Frösche', apfel: 'Äpfel', erdbeere: 'Erdbeeren', krebs: 'Krebse', katze: 'Katzen', ball: 'Bälle', biene: 'Bienen' };
   function count(k, n, said) {
@@ -217,9 +245,10 @@ const QuestData = (() => {
     return { ...o, type: 'odd', q: 'Was gehört nicht dazu?', items: mix(rnd, [right, ...mix(rnd, o.all).slice(0, level + 1)]), right, yes: `Genau, ${T[right][0]}! Die anderen ${o.why}.` };
   }
   function truth(n, level, seen, rnd) {
-    const pool = TRUTH.filter(t => LV[level].includes(t.lv)), c = level === 1 ? 0 : Math.min(n, 1), yes = Math.round((n - c) / 2 + rnd() * .8 - .4), out = [];
+    if (level < 3) return silly(n, level, seen, rnd); // Sätze nur auf schwer
+    const pool = TRUTH.filter(t => LV[level].includes(t.lv)), c = Math.min(n, 1), yes = Math.round((n - c) / 2 + rnd() * .8 - .4), out = [];
     if (c) { // eine Aufgabe zum Zählen
-      const k = fresh(rnd, Object.keys(MANY).map(k => ({ id: 'c-' + k, k })), 1, seen)[0].k, x = level === 2 ? 2 + (rnd() * 3 | 0) : 3 + (rnd() * 4 | 0);
+      const k = fresh(rnd, Object.keys(MANY).map(k => ({ id: 'c-' + k, k })), 1, seen)[0].k, x = 3 + (rnd() * 4 | 0);
       out.push(count(k, x, rnd() < .5 ? x : x > 2 && (x === 6 || rnd() < .5) ? x - 1 : x + 1));
     }
     return mix(rnd, [...out, ...fresh(rnd, pool.filter(t => t.ok), yes, seen), ...fresh(rnd, pool.filter(t => !t.ok), n - c - yes, seen)]).map(t => ({ ...t, type: 'truth', right: t.ok ? 'ja' : 'nein', items: ['ja', 'nein'] }));
@@ -268,5 +297,5 @@ const QuestData = (() => {
       ['match', 'hubschrauber', 'Die Landebahn ist dunkel. Jedes Rätsel macht ein Licht an.', 'Die Landebahn leuchtet!', night + P('M0 130h1000v40H0z', '#4f5468') + many(9, i => R(20 + i * 118, 148, 60, 7, 2, '#fff')), i => K(283 + i * 118, 92, 42, '#ffe27a', 'opacity=".35"') + R(273 + i * 118, 104, 20, 28, 4, '#8d93a8') + K(283 + i * 118, 92, 22, ['#ff6b6b', '#ffd21f', '#5fe07a', '#6cc3f5', '#ff9cf0'][i]) + K(276 + i * 118, 85, 6, '#fff')],
       ['mix', 'flugzeug', 'Der Bär will ins Flugzeug. Jedes Rätsel bringt eine Stufe.', 'Der Bär steigt ein!', field + G(T.flugzeug[1], 800, -34, 2), i => R(262 + i * 110, 126 - i * 17, 112, 44 + i * 17, 5, i % 2 ? '#2079e0' : '#5aa2f0') + R(258 + i * 110, 120 - i * 17, 120, 12, 5, '#fff'), [700, -66]]] },
   };
-  return { T, MATCH, ODD, TRUTH, J, tasks, count, BG };
+  return { T, MATCH, ODD, TRUTH, SILLY, SANE, J, tasks, count, BG };
 })();

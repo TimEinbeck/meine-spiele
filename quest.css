@@ -24,6 +24,7 @@
 .q-c{position:relative;width:var(--w);aspect-ratio:1;background:#eef3ff;border-radius:22%;padding:calc(var(--w)*.09);border:6px solid #fff;box-shadow:0 7px 0 #b9b3dd;flex:none}.q-c svg{display:block;width:100%;height:100%}
 .q-c:active{transform:translateY(4px);box-shadow:0 3px 0 #b9b3dd}
 .match .q-set{max-width:calc(2*var(--w) + 4vmin);--w:min(26vw,calc(var(--h)*.6))}.match.n3 .q-set,.match.n4 .q-set{--w:min(23vw,calc(var(--h)*.45))}
+.silly .q-set{--w:min(45vw,calc(var(--h)*1.3))}.silly.n3 .q-set{--w:min(31vw,calc(var(--h)*1.3))}.silly .q-c{aspect-ratio:3/2;padding:0;border-radius:26px;overflow:hidden}
 .odd.n4 .q-set{--w:min(21vw,calc(var(--h)*.62))}.odd.n5 .q-set{--w:min(25vw,calc(var(--h)*.45));max-width:calc(3*var(--w) + 5vmin)}
 .q-pic{width:min(62vw,calc(var(--h)*1.4));border-radius:26px;border:7px solid #fff;box-shadow:0 7px 0 #b9b3dd}
 .q-yn{display:grid;gap:3vmin;--w:min(20vw,calc(var(--h)*.42))}.q-yn .q-c{border-radius:50%;border-color:#fff}.yes{background:var(--green)}.no{background:var(--red)}
@@ -38,4 +39,6 @@
 #q-reset{background:#e9e7f6;border-radius:14px;min-height:48px;padding:8px 18px}
 @media(orientation:portrait){#q-stage{--h:calc(100vh - 124px - 17vw);flex-direction:column;gap:3vh}.q-hero{width:min(56vw,calc(var(--h)*.42))}#q-go{width:30vw}
 .match .q-set{flex:none}.match.n2 .q-set{--w:min(38vw,calc(var(--h)*.38))}.match.n3 .q-set{--w:min(29vw,calc(var(--h)*.38))}.match.n4 .q-set{--w:min(32vw,calc(var(--h)*.23));max-width:calc(2*var(--w) + 4vmin)}
-.odd.n4 .q-set{--w:38vw}.odd.n5 .q-set{--w:29vw}.q-pic{width:min(92vw,calc(var(--h)*.9))}.q-yn{grid-auto-flow:column;gap:10vw;--w:min(28vw,calc(var(--h)*.28))}}
+.silly.n2 .q-set{--w:min(88vw,calc(var(--h)*.68))}.silly.n3 .q-set{--w:min(76vw,calc(var(--h)*.45))}.odd.n4 .q-set{--w:38vw}.odd.n5 .q-set{--w:29vw}.q-pic{width:min(92vw,calc(var(--h)*.9))}.q-yn{grid-auto-flow:column;gap:10vw;--w:min(28vw,calc(var(--h)*.28))}}
+/* Auf dem iPad gehen Statusleiste und Rand ab: mit dem wirklich freien Platz rechnen */
+@supports(height:1cqh){#q-play{grid-template-columns:100%}#q-stage{container-type:size;--h:100cqh}}
