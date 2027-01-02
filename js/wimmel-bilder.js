@@ -137,5 +137,7 @@ const Wimmelbilder = (() => {
     dschungel: { o: [70, 105, 1060, 150], w: [70, 360, 1060, 20], u: [60, 500, 1080, 148] },
   };
   const TITEL = { flughafen: 'Flughafen', strand: 'Strand', dschungel: 'Dschungel' };
-  return { I, V, B, ZONES, TITEL, person };
+  // Werkzeuge für weitere Szenen (js/wimmel-dinge.js, js/wimmel-mehr.js)
+  const kit = { P, K, E, R, Z, G, many, INK, eye, wheel, beast, body, pick, SKIN, HAIR, WEAR, PANTS, shell, grad, cloud, palm, bush, fern };
+  return { I, V, B, ZONES, TITEL, FOLK: {}, person, kit };
 })();
