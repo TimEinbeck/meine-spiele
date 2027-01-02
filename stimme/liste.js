@@ -2,7 +2,7 @@
 // Neue Ansagen hier ergänzen und aufnehmen, sonst spricht an der Stelle die Gerätestimme.
 const fs = require('fs'), vm = require('vm'), path = require('path'), R = process.argv[2] || path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(R, f), 'utf8'), c = vm.createContext({});
-for (const f of ['art', 'scenes', 'wimmel-bilder', 'quest-bilder']) vm.runInContext(read(`js/${f}.js`), c);
+for (const f of ['art', 'scenes', 'wimmel-bilder', 'quest-bilder', 'wimmel-dinge', 'wimmel-mehr', 'wimmel-fotos']) if (fs.existsSync(path.join(R, `js/${f}.js`))) vm.runInContext(read(`js/${f}.js`), c);
 const { Art, Scenes, W, Q } = vm.runInContext('({ Art, Scenes, W: Wimmelbilder, Q: QuestData })', c);
 // Feste Listen stehen in den Spieldateien, hier nur herausgelesen
 const grab = (f, name) => { const s = read(`js/${f}.js`), m = s.match(new RegExp(`const ${name} = ([\\[{][\\s\\S]*?[\\]}]);(?=\\s)`)); return m[1]; };
@@ -10,7 +10,7 @@ const list = (f, name) => vm.runInContext('(' + grab(f, name) + ')', c);
 const firsts = (f, name) => [...grab(f, name).matchAll(/\['([^']+)'/g)].map(m => m[1]);
 const out = new Set(), add = (...t) => t.flat().forEach(s => (s.match(/[^.!?]+[.!?]*/g) || []).forEach(p => p.trim() && out.add(p.trim())));
 const cap = t => t[0].toUpperCase() + t.slice(1), upto = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-const WORD = ['', 'Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs'];
+const WORD = ['', 'Eins', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben'];
 
 // Startseite, Karten
 add('Karten', 'Malen', 'Puzzeln', 'Memory', 'Suchen', 'Reise', 'Rätsel');
@@ -25,7 +25,12 @@ add(Object.values(list('memory', 'ANIMALS')), [...grab('memory', 'THINGS').match
 for (const [, n] of [...list('memory', 'KIDS'), ['', 'Der Bär']]) add(`${n} ist dran!`, `${n} hat gewonnen!`);
 // Wimmelbild
 add('Leicht', 'Mittel', 'Schwer', 'Hallo!', 'Das hast du schon!', 'Alles gefunden!', WORD.slice(1), WORD.slice(1).map(w => w + '!'));
-for (const s in W.I) { for (const k in W.I[s]) { const n = W.I[s][k][0]; add(`Wo ist ${n}?`, `Das ist ${n}.`, `Da ist ${n}!`); } add(`Das ist ${W.V[s].e}.`, WORD.slice(3).map(w => `Finde ${w.toLowerCase()} ${W.V[s].t}!`)); }
+for (const s in W.I) { for (const k in W.I[s]) { const n = W.I[s][k][0]; add(`Wo ist ${n}?`, `Das ist ${n}.`, `Da ist ${n}!`); } add(`Das ist ${W.V[s].e}.`, WORD.slice(3, 7).map(w => `Finde ${w.toLowerCase()} ${W.V[s].t}!`)); }
+for (const f of Object.values(W.FOTO || {})) {
+  for (const n of Object.keys(f.d)) add(`Wo ist ${n}?`, `Das ist ${n}.`, `Da ist ${n}!`);
+  if (f.n) add(`Das ist ${f.n[1]}.`, WORD.slice(2).map(w => `Finde ${w.toLowerCase()} ${f.n[0]}!`));
+}
+if (W.FOTO) add('Gemalt', 'Fotos');
 // Reise
 add('Wir sind da!', 'Umsteigen! Gleich geht es weiter.', 'Noch ein Päckchen bis zur Landung', 'Gleich sind wir da!', 'Bald geht es los!', 'Noch einmal schlafen', 'Heute geht es los!', 'Da ist das Flugzeug noch nicht.', 'Das nächste Päckchen kommt bald.', 'Ein Päckchen!', 'Die Pyramiden!', 'Hohe Berge!', 'Ein Wal!');
 add(upto(2, 24).map(n => `Noch ${n} Päckchen bis zur Landung`), upto(2, 60).map(n => `Noch ${n} Mal schlafen`));
