@@ -56,13 +56,29 @@ function outline(x, c, r, w, h, t) {
   side(t + w, t + h, t, t + h, r < rows - 1 ? knob(c, r, 1) : 0);
   side(t, t + h, t, t, c ? -knob(c - 1, r, 0) : 0); x.closePath();
 }
+// Platz für Brett und Teile, nie größer als der sichtbare Bildschirm.
+function area() {
+  const r = $('jig').getBoundingClientRect();
+  return { width: Math.min(r.width, innerWidth - r.left), height: Math.min(r.height, innerHeight - r.top) };
+}
+// Das iPad meldet beim Drehen und Starten manchmal erst eine falsche Größe und die richtige ohne resize-Ereignis.
+// Dann lägen Teile außerhalb des Bildschirms, deshalb wird bei jeder Abweichung neu ausgelegt.
+function fit() {
+  if (!cur || drag || $('puzzle').hidden || $('jig').hidden) return false;
+  const a = area(); if (a.width < 50 || a.height < 50 || Math.abs(a.width - cur.aw) < 2 && Math.abs(a.height - cur.ah) < 2) return false;
+  layout(); return true;
+}
+new ResizeObserver(fit).observe($('jig'));
+const later = () => [0, 150, 500, 1200].forEach(ms => setTimeout(fit, ms));
+for (const ev of ['resize', 'orientationchange', 'pageshow']) addEventListener(ev, later);
+window.visualViewport?.addEventListener('resize', later); document.addEventListener('visibilitychange', later);
 function layout() {
-  const { cols, rows, pic, ar, n, order, done } = cur, box = $('jig'), A = box.getBoundingClientRect(), land = A.width > A.height, gap = 14;
+  const { cols, rows, pic, ar, n, order, done } = cur, box = $('jig'), A = area(), land = A.width > A.height, gap = 14;
   // Brett so groß wie möglich, daneben oder darunter bleibt Platz für die Teile.
   const share = .62, maxW = land ? A.width * share : A.width, maxH = land ? A.height : A.height * share;
   const bw = Math.min(maxW, maxH * ar), bh = bw / ar, w = bw / cols, h = bh / rows, t = Math.min(w, h) * .24, dpr = Math.min(2, devicePixelRatio || 1);
   const bx = land ? 0 : (A.width - bw) / 2, by = land ? (A.height - bh) / 2 : 0;
-  Object.assign(cur, { w, h, t, bx, by, el: [] });
+  Object.assign(cur, { w, h, t, bx, by, aw: A.width, ah: A.height, el: [] });
   const board = document.createElement('div'); board.id = 'board'; board.style.cssText = `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px`;
   if (cfg().ghost === 'lines') {
     const g = canvas(bw * dpr, bh * dpr), x = g.getContext('2d'); x.scale(dpr, dpr); x.lineWidth = 2; x.strokeStyle = '#a7a2c4';
@@ -95,7 +111,7 @@ function glow(i) {
 }
 function place(o, x, y, s) { o.cx = x; o.cy = y; o.el.style.transform = `translate(${x}px,${y}px) scale(${s})`; }
 $('jig').onpointerdown = e => {
-  if (drag || !cur) return; let el = e.target.closest('.bit:not(.fix)');
+  if (drag || !cur || fit()) return; let el = e.target.closest('.bit:not(.fix)');
   if (!el) return; e.preventDefault(); const o = cur.el[+el.dataset.i], A = $('jig').getBoundingClientRect();
   try { $('jig').setPointerCapture(e.pointerId); } catch {}
   drag = { o, id: e.pointerId, A }; const i = +el.dataset.i; if (o.help) glow(i); else unglow(); el.classList.add('up'); $('jig').append(el); tone(360); move(e);
@@ -103,7 +119,7 @@ $('jig').onpointerdown = e => {
 function move(e) { const { o, A } = drag; place(o, e.clientX - A.left - (cur.w / 2 + cur.t), e.clientY - A.top - (cur.h / 2 + cur.t) - 14, 1); }
 $('jig').onpointermove = e => { if (drag?.id === e.pointerId) move(e); };
 $('jig').onpointerup = $('jig').onpointercancel = e => {
-  if (drag?.id !== e.pointerId) return; const { o } = drag, i = +o.el.dataset.i; drag = null; o.el.classList.remove('up');
+  if (drag?.id !== e.pointerId) return; const { o } = drag, i = +o.el.dataset.i; drag = null; o.el.classList.remove('up'); setTimeout(fit, 300);
   if (e.type === 'pointerup' && Math.hypot(o.cx - o.x, o.cy - o.y) < Math.min(cur.w, cur.h) * .5) {
     place(o, o.x, o.y, 1); o.el.classList.add('fix'); $('board').after(o.el); cur.done.push(i); cur.miss = 0; unglow(); tone(587, 784); keep();
     if (cur.done.length === cur.n) { const c = cur; setTimeout(() => { if (cur !== c) return; speak('Geschafft! Super!'); const u = c.pic.toDataURL('image/jpeg', .8); win(`<img src="${u}" alt="">`, 'Geschafft!', true, choose, 'Noch ein Puzzle'); }, 700); }
